@@ -1,0 +1,42 @@
+name: smoke-test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/smoke-test.yml
+      - tools/**
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LuaJIT
+        run: sudo apt-get update && sudo apt-get install -y luajit
+
+      - name: Clone PoB2 (dev branch, shallow)
+        run: git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git /tmp/pob2
+
+      - name: Download a real PoB2 code (pobb.in)
+        run: curl -sL "https://pobb.in/Xii_bN-QbdZn/raw" -o /tmp/build.code && wc -c /tmp/build.code
+
+      - name: Decode PoB2 code to XML
+        run: python3 tools/decode_pob.py /tmp/build.code /tmp/build.xml
+
+      - name: Run PoB2 headless on the build
+        run: |
+          cd /tmp/pob2/src
+          luajit HeadlessWrapper.lua /tmp/build.xml > /tmp/pob-output.txt 2>&1 || true
+          echo "--- pob output (head) ---"
+          head -c 3000 /tmp/pob-output.txt
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output
+          path: |
+            /tmp/build.xml
+            /tmp/pob-output.txt
