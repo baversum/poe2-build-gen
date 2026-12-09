@@ -20,8 +20,9 @@ jobs:
 
       - name: Check toolchain
         run: |
+          apk add --no-cache python3 git curl ca-certificates || true
           luajit -v
-          which luajit busted
+          which luajit git curl python3
 
       - name: Clone PoB2 (dev branch, shallow)
         run: git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git /tmp/pob2
