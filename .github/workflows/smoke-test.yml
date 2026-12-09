@@ -17,13 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install LuaJIT + Lua deps (LuaXML, dkjson)
+      - name: Install LuaJIT + Lua deps pinned to Lua 5.1
         run: |
           sudo apt-get update
           sudo apt-get install -y luajit luarocks
-          sudo luarocks install luaxml
-          sudo luarocks install dkjson
           luajit -v
+          luarocks --version
+          sudo luarocks --lua-version=5.1 install luaxml
+          sudo luarocks --lua-version=5.1 install dkjson
+          luajit -e "require 'xml'; require 'dkjson'; print('lua deps OK')"
 
       - name: Clone PoB2 (dev branch, shallow)
         run: git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git /tmp/pob2
@@ -48,6 +50,7 @@ jobs:
           wc -c /tmp/pob-output.txt
 
       - name: Commit results to results branch
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -55,9 +58,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B results
           mkdir -p results
-          cp /tmp/build.xml results/build.xml
-          cp /tmp/pob-output.txt results/pob-output.txt
-          cp /tmp/pob-exit.txt results/pob-exit.txt
+          cp /tmp/build.xml results/build.xml 2>/dev/null || true
+          cp /tmp/pob-output.txt results/pob-output.txt 2>/dev/null || echo '(no pob output)' > results/pob-output.txt
+          cp /tmp/pob-exit.txt results/pob-exit.txt 2>/dev/null || echo 'exit_code=?' > results/pob-exit.txt
           git add results/
           git commit -m "results: smoke-test" || echo "nothing to commit"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results:results
