@@ -1,5 +1,8 @@
 name: smoke-test
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -15,7 +18,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install LuaJIT
-        run: sudo apt-get update && sudo apt-get install -y luajit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y luajit
+          luajit -v
 
       - name: Clone PoB2 (dev branch, shallow)
         run: git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git /tmp/pob2
@@ -29,14 +35,35 @@ jobs:
       - name: Run PoB2 headless on the build
         run: |
           cd /tmp/pob2/src
-          luajit HeadlessWrapper.lua /tmp/build.xml > /tmp/pob-output.txt 2>&1 || true
+          luajit HeadlessWrapper.lua /tmp/build.xml > /tmp/pob-output.txt 2>&1
+          echo "exit_code=$?" | tee /tmp/pob-exit.txt
           echo "--- pob output (head) ---"
           head -c 3000 /tmp/pob-output.txt
+          echo
+          echo "--- pob output size ---"
+          wc -c /tmp/pob-output.txt
 
-      - name: Upload results
+      - name: Commit results to results branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B results
+          mkdir -p results
+          cp /tmp/build.xml results/build.xml
+          cp /tmp/pob-output.txt results/pob-output.txt
+          cp /tmp/pob-exit.txt results/pob-exit.txt
+          git add results/
+          git commit -m "results: smoke-test smoke" || echo "nothing to commit"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results:results
+
+      - name: Upload artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-output
           path: |
             /tmp/build.xml
             /tmp/pob-output.txt
+          if-no-files-found: warn
