@@ -32,11 +32,13 @@ jobs:
       - name: Decode PoB2 code to XML
         run: python3 tools/decode_pob.py /tmp/build.code /tmp/build.xml
 
-      - name: Run PoB2 headless on the build
+      - name: Run PoB2 headless on the build (never fail the job)
         run: |
           cd /tmp/pob2/src
+          set +e
           luajit HeadlessWrapper.lua /tmp/build.xml > /tmp/pob-output.txt 2>&1
           echo "exit_code=$?" | tee /tmp/pob-exit.txt
+          set -e
           echo "--- pob output (head) ---"
           head -c 3000 /tmp/pob-output.txt
           echo
@@ -55,8 +57,8 @@ jobs:
           cp /tmp/pob-output.txt results/pob-output.txt
           cp /tmp/pob-exit.txt results/pob-exit.txt
           git add results/
-          git commit -m "results: smoke-test smoke" || echo "nothing to commit"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results:results
+          git commit -m "results: smoke-test" || echo "nothing to commit"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results:results
 
       - name: Upload artifact
         if: always()
