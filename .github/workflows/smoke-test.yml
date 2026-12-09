@@ -53,6 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git config --global --add safe.directory '*'
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B results
@@ -62,7 +63,7 @@ jobs:
           cp /tmp/pob-exit.txt results/pob-exit.txt 2>/dev/null || echo 'exit_code=?' > results/pob-exit.txt
           git add results/
           git commit -m "results: smoke-test" || echo "nothing to commit"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results:results
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:results
 
       - name: Upload artifact
         if: always()
