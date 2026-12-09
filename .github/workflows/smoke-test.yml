@@ -17,10 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install LuaJIT
+      - name: Install LuaJIT + Lua deps (LuaXML, dkjson)
         run: |
           sudo apt-get update
-          sudo apt-get install -y luajit
+          sudo apt-get install -y luajit luarocks
+          sudo luarocks install luaxml
+          sudo luarocks install dkjson
           luajit -v
 
       - name: Clone PoB2 (dev branch, shallow)
@@ -36,7 +38,7 @@ jobs:
         run: |
           cd /tmp/pob2/src
           set +e
-          luajit HeadlessWrapper.lua /tmp/build.xml > /tmp/pob-output.txt 2>&1
+          luajit "$GITHUB_WORKSPACE/tools/headless_eval.lua" /tmp/build.xml > /tmp/pob-output.txt 2>&1
           echo "exit_code=$?" | tee /tmp/pob-exit.txt
           set -e
           echo "--- pob output (head) ---"
