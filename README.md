@@ -5,8 +5,8 @@ Personal tool: generate original Path of Exile 2 builds from game data alone
 headless as a calculation engine, plus search/optimization on top.
 
 - Spec: [SPEC.md](SPEC.md) (source of truth, co-designed)
-- Smoke test: GitHub Actions workflow `.github/workflows/smoke-test.yml` — clones PoB2,
-  decodes a real PoB2 code (pobb.in) and evaluates it headless with LuaJIT.
-  Trigger it from the Actions tab ("Run workflow").
+- Resuming work (Vibe CLI / any agent): [HANDOFF.md](HANDOFF.md)
+- Local smoke test: `bash tools/run_local.sh`
+- CI smoke test: Actions workflow `.github/workflows/smoke-test.yml`; run outputs land on branch `results`
 
-Status: M0 in progress. Private repo, personal use only.
+Status: M0/M1 in progress. Public repo, personal use.
