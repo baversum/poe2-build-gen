@@ -48,22 +48,30 @@ jobs:
           echo "--- pob output size ---"
           wc -c /tmp/pob-output.txt
 
-      - name: Commit results to results branch
+      - name: Push results via GitHub contents API (no git push)
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global --add safe.directory '*'
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B results
+          set -e
           mkdir -p results
           cp /tmp/build.xml results/build.xml 2>/dev/null || true
           cp /tmp/pob-output.txt results/pob-output.txt 2>/dev/null || echo '(no pob output)' > results/pob-output.txt
           cp /tmp/pob-exit.txt results/pob-exit.txt 2>/dev/null || echo 'exit_code=?' > results/pob-exit.txt
-          git add results/
-          git commit -m "results: smoke-test" || echo "nothing to commit"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:results
+          { luajit -v; git --version; echo "workspace=$GITHUB_WORKSPACE"; } > results/diag.txt 2>&1 || true
+          MAIN_SHA=$(git rev-parse HEAD)
+          curl -s -X POST "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
+            -H "Authorization: token ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            -d "{\"ref\":\"refs/heads/results\",\"sha\":\"${MAIN_SHA}\"}" || echo 'branch results probably exists'
+          for f in pob-output.txt pob-exit.txt diag.txt build.xml; do
+            [ -f "results/$f" ] || continue
+            CONTENT=$(base64 -w0 "results/$f")
+            curl -s -X PUT "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/results/$f" \
+              -H "Authorization: token ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+              -d "{\"message\":\"results: smoke-test\",\"content\":\"${CONTENT}\",\"branch\":\"results\"}" | head -c 300
+            echo
+          done
+          echo 'results pushed via API'
 
       - name: Upload artifact
         if: always()
