@@ -14,14 +14,14 @@ on:
 jobs:
   eval:
     runs-on: ubuntu-latest
+    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install LuaJIT
+      - name: Check toolchain
         run: |
-          sudo apt-get update
-          sudo apt-get install -y luajit
           luajit -v
+          which luajit busted
 
       - name: Clone PoB2 (dev branch, shallow)
         run: git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git /tmp/pob2
