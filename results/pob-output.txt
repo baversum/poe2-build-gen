@@ -1,0 +1,10 @@
+luajit: _SimpleGraphic.def.lua:497: PLoadModule() error loading 'Modules/Main.lua': Modules/Main.lua:340: '=' expected near '+'
+stack traceback:
+	[C]: in function 'error'
+	_SimpleGraphic.def.lua:497: in function 'PLoadModule'
+	Launch.lua:73: in function 'runCallback'
+	HeadlessWrapper.lua:42: in main chunk
+	[C]: in function 'dofile'
+	...rk/poe2-build-gen/poe2-build-gen/tools/headless_eval.lua:3: in main chunk
+	[C]: at 0x58cd1c55f730
+Loading main script...
