@@ -49,6 +49,26 @@ button.copied { background: #4a9a5a; }
 .meta { background: #1c1f27; border: 1px solid #2c303c; border-radius: 8px;
         padding: 10px 14px; font-size: 13px; color: #9ab; margin-bottom: 16px; }
 details { margin: 6px 0; } summary { cursor: pointer; color: #7fb4e8; }
+.gems { margin: 8px 0; }
+.gem { display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; border-radius: 14px;
+       font-size: 13px; font-weight: bold; background: #262a35; border: 1px solid #2c303c; }
+.gem.active { background: #4a3a1a; border-color: #e8b34b; color: #ffd98a; }
+.gem.sup { background: #1d2b3a; border-color: #3a6a8a; color: #9fd0f0; font-weight: normal; }
+.tree-wrap { background: #101218; border: 1px solid #2c303c; border-radius: 8px;
+             margin: 8px 0; overflow: hidden; }
+.tree-bar { padding: 6px 8px; background: #1c1f27; display: flex; flex-wrap: wrap; gap: 4px;
+            align-items: center; }
+.bandbtn { padding: 3px 10px; font-size: 12px; background: #262a35; color: #d7dae0;
+           border: 1px solid #2c303c; border-radius: 5px; cursor: pointer; font-weight: normal; }
+.bandbtn.active { background: #e8b34b; color: #14161c; font-weight: bold; }
+.zoombtn { padding: 3px 9px; font-size: 12px; background: #262a35; color: #d7dae0;
+           border: 1px solid #2c303c; border-radius: 5px; cursor: pointer; margin-left: auto; }
+.tree-scroll { max-height: 560px; overflow: auto; cursor: grab; }
+.tree-scroll svg { display: block; width: 100%; height: auto; }
+circle.tn { fill: #333947; stroke: #22262f; stroke-width: 1; }
+circle.tn.start { fill: #3a6a9a; } circle.tn.astart { fill: #7a4a9a; }
+circle.alloc { fill: #e8b34b; stroke: #fff2cf; stroke-width: 1.5; }
+.bandg { display: none; } .bandg.on { display: block; }
 """
 
 STAT_LABELS = {
@@ -110,6 +130,104 @@ def tags_for(p):
     return tags
 
 
+def tree_svg(p, idx):
+    """SVG of the passive tree with allocated nodes highlighted per roadmap band."""
+    try:
+        pobgen.DATA_DIR = os.environ.get("POB2_DATA", "/tmp/pob2-data")
+        d = pobgen.load_data()
+        nodes = d["nodes"]
+    except Exception:
+        return ""
+    bands = p.get("roadmap") or []
+    band_sets = []
+    for b in bands:
+        ns = b.get("nodes")
+        if ns:
+            band_sets.append((b.get("band", "?"), b.get("level", "?"), set(int(n) for n in ns)))
+    if p.get("allocated"):
+        band_sets.append(("Final", 90, set(int(n) for n in p["allocated"])))
+    if not band_sets or not nodes:
+        return ""
+    xs = [n["x"] for n in nodes.values()]
+    ys = [n["y"] for n in nodes.values()]
+    pad = 500
+    minx, miny = min(xs) - pad, min(ys) - pad
+    W = max(xs) - minx + 2 * pad
+    H = max(ys) - miny + 2 * pad
+    X = lambda n: n["x"] - minx
+    Y = lambda n: n["y"] - miny
+
+    def tip(n):
+        t = esc(n.get("dn") or n.get("name") or f"Node {n.get('id')}")
+        sd = n.get("sd") or []
+        if sd:
+            t += " — " + esc("; ".join(str(x) for x in sd))
+        return t
+
+    dpath = []
+    for nid, n in nodes.items():
+        for l in n.get("linkedId") or []:
+            o = nodes.get(l)
+            if o and nid < l:
+                dpath.append(f"M{X(n):.0f} {Y(n):.0f}L{X(o):.0f} {Y(o):.0f}")
+    edges = f'<path d="{" ".join(dpath)}" fill="none" stroke="#242935" stroke-width="2"/>'
+    base = ['<g class="treenodes">']
+    for nid, n in nodes.items():
+        r = (n.get("size") or 54) / 10.0
+        cls = "tn"
+        if n.get("type") == "ClassStart":
+            cls = "tn start"
+        elif n.get("type") == "AscendClassStart":
+            cls = "tn astart"
+        base.append(f'<circle class="{cls}" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}">'
+                    f"<title>{tip(n)}</title></circle>")
+    base.append("</g>")
+    all_alloc = set()
+    for _, _, sset in band_sets:
+        all_alloc |= sset
+    aedges = []
+    for nid in all_alloc:
+        n = nodes.get(nid)
+        if not n:
+            continue
+        for l in n.get("linkedId") or []:
+            if l in all_alloc and nid < l:
+                o = nodes[l]
+                aedges.append(f"M{X(n):.0f} {Y(n):.0f}L{X(o):.0f} {Y(o):.0f}")
+    aedge_svg = (f'<path d="{" ".join(aedges)}" fill="none" stroke="#e8b34b" '
+                 f'stroke-width="3" opacity="0.5"/>') if aedges else ""
+    groups = []
+    for i, (name, lvl, sset) in enumerate(band_sets):
+        cs = []
+        for nid in sset:
+            n = nodes.get(nid)
+            if not n:
+                continue
+            r = (n.get("size") or 54) / 10.0 + 2.5
+            cs.append(f'<circle class="alloc" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}">'
+                      f"<title>{tip(n)}</title></circle>")
+        on = " on" if i == len(band_sets) - 1 else ""
+        groups.append(f'<g class="bandg{on}" data-b="{i}">' + "".join(cs) + "</g>")
+    tabs = "".join(
+        f'<button class="bandbtn{" active" if i == len(band_sets)-1 else ""}" data-b="{i}" data-svg="t{idx}">'
+        f"{esc(name)} (lvl {lvl})</button>"
+        for i, (name, lvl, _) in enumerate(band_sets))
+    return (f'<div class="tree-wrap"><div class="tree-bar">{tabs}'
+            f'<button class="zoombtn" data-z="0.7" data-svg="t{idx}">−</button>'
+            f'<button class="zoombtn" data-z="1.4" data-svg="t{idx}">+</button>'
+            f'<button class="zoombtn" data-z="reset" data-svg="t{idx}">reset</button></div>'
+            f'<div class="tree-scroll" id="scroll{idx}">'
+            f'<svg id="t{idx}" viewBox="0 0 {W:.0f} {H:.0f}" data-vb="0 0 {W:.0f} {H:.0f}">'
+            + edges + "".join(base) + aedge_svg + "".join(groups) + "</svg></div></div>")
+
+
+def gems_html(p):
+    chips = [f'<span class="gem active">{esc(p.get("skill"))}</span>']
+    for sup in p.get("supports") or []:
+        chips.append(f'<span class="gem sup">{esc(sup)}</span>')
+    return f'<div class="gems">{"".join(chips)}</div>'
+
+
 def render(proposals, meta=None) -> str:
     out = ["<html><head><meta charset='utf-8'><title>poe2-build-gen — builds</title>",
            f"<style>{CSS}</style></head><body>", "<h1>poe2-build-gen — propositions</h1>"]
@@ -168,9 +286,10 @@ def render(proposals, meta=None) -> str:
                 continue
             out.append(f"<span>{esc(lab)} : <b>{fmt(v)}</b></span>")
         out.append("</div>")
-        if p.get("supports"):
-            out.append(f'<p class="muted">Supports : {esc(", ".join(p["supports"]))} '
-                       f'· points d\'arbre : {p.get("tree_points")}</p>')
+        out.append(gems_html(p))
+        out.append(f'<p class="muted">Points d\'arbre : {p.get("tree_points")} '
+                   f'· arbre de talents ci-dessous (survole = nom + stats, onglets = roadmap) :</p>')
+        out.append(tree_svg(p, i))
 
         if p.get("variants"):
             out.append("<h3>Variantes de budget</h3><table><tr><th>Variante</th>"
@@ -236,12 +355,49 @@ def render(proposals, meta=None) -> str:
             out.append(f'<p class="code">{code}</p>')
         out.append("</div>")
 
-    out.append("""<script>
+    out.append(r"""<script>
 document.querySelectorAll('button.copy').forEach(b => b.onclick = () => {
   navigator.clipboard.writeText(b.dataset.code).then(() => {
     b.textContent = '✓ copié'; b.classList.add('copied');
     setTimeout(() => { b.textContent = '📋 Copier le code PoB'; b.classList.remove('copied'); }, 1500);
   });
+});
+document.querySelectorAll('.bandbtn').forEach(b => b.onclick = () => {
+  const svg = document.getElementById(b.dataset.svg);
+  svg.querySelectorAll('.bandg').forEach(g => g.classList.toggle('on', g.dataset.b === b.dataset.b));
+  document.querySelectorAll(`.bandbtn[data-svg="${b.dataset.svg}"]`).forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+});
+document.querySelectorAll('.zoombtn').forEach(b => b.onclick = () => {
+  const svg = document.getElementById(b.dataset.svg);
+  let vb = svg.dataset.vb.split(/\s+/).map(Number);
+  if (b.dataset.z === 'reset') { svg.setAttribute('viewBox', svg.dataset.vb); return; }
+  const f = parseFloat(b.dataset.z);
+  const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+  vb = [cx - vb[2] / (2 * f), cy - vb[3] / (2 * f), vb[2] / f, vb[3] / f];
+  svg.setAttribute('viewBox', vb.join(' '));
+});
+document.querySelectorAll('.tree-scroll').forEach(sc => {
+  const svg = sc.querySelector('svg');
+  let drag = null;
+  sc.addEventListener('mousedown', e => { drag = {x: e.clientX, y: e.clientY,
+    vb: svg.getAttribute('viewBox').split(/\s+/).map(Number)}; sc.style.cursor = 'grabbing'; });
+  window.addEventListener('mouseup', () => { drag = null; sc.style.cursor = 'grab'; });
+  window.addEventListener('mousemove', e => {
+    if (!drag) return;
+    const r = svg.getBoundingClientRect();
+    const vb = drag.vb;
+    const dx = (e.clientX - drag.x) / r.width * vb[2];
+    const dy = (e.clientY - drag.y) / r.height * vb[3];
+    svg.setAttribute('viewBox', `${vb[0]-dx} ${vb[1]-dy} ${vb[2]} ${vb[3]}`);
+  });
+  sc.addEventListener('wheel', e => {
+    e.preventDefault();
+    const vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+    const f = e.deltaY > 0 ? 1.15 : 0.87;
+    const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+    svg.setAttribute('viewBox', `${cx - vb[2]/(2*f)} ${cy - vb[3]/(2*f)} ${vb[2]/f} ${vb[3]/f}`);
+  }, {passive: false});
 });
 function sortTable(col) {
   const t = document.getElementById('summary');

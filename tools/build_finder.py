@@ -232,8 +232,10 @@ def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, leve
                                              "FireResist", "ColdResist", "LightningResist",
                                              "ChaosResist", "Speed", "Armour")},
         "tree_points": len(allocated),
+        "allocated": sorted(int(n) for n in allocated),
         "roadmap": [{"band": b["title"], "level": b["level"], "skill": b["skill"],
-                     "tree_points": len(b["nodes"])} for b in bands],
+                     "tree_points": len(b["nodes"]),
+                     "nodes": sorted(int(n) for n in b["nodes"])} for b in bands],
         "pob_code": pobgen.encode_pob(roadmap_xml),
     }
     if craft_plan:
