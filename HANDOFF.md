@@ -255,3 +255,20 @@ Sorceress 882 / Druid 833 (was: empty before fix).
 
 Still open: resist cap 75 effective not reached from gear alone (~15-31); consider
 tree res nodes (res_nodes exists) or charm mods in crafted gear.
+
+## 2026-12-10 — version tracking vs PoE2 1.0 (commit 501a364+)
+
+- Today = 2026-12-10. PoE2 **1.0 Full Release launches 2026-12-11 11:00 PST**
+  (pathofexile2.com/fullrelease): new Duelist class + 2 ascendancies, Shadow
+  returns, 40+ new uniques, reworks. PoB2 dev does NOT have 1.0 data yet
+  (latest tree version = 0_5, 8 classes in our dump).
+- Local runtime updated to PoB2 dev `8909711e5eb8ff5fd212d4787eb84cf1f380eb1`
+  (2026-12-10; our old pin was 0ed218c, 1 commit behind). LuaJIT pin
+  `2460b3ff...` unchanged in PoB2's Dockerfile → our /tmp/luajit-install stays valid.
+- Data re-dumped to /tmp/pob2-data from 8909711 (969 gems, 1547 bases, 8 classes).
+- Smoke test on new dev: Sunder/Witch1 DPS=833, Fireball DPS=412 — OK.
+- setup_runtime.sh clones PoB2 `dev` HEAD (shallow) → to get 1.0 data after
+  launch: `git -C $RUNTIME_DIR/pob2 pull` (or re-run setup_runtime.sh), then
+  re-run dump_data.lua into $RUNTIME_DIR/data, restart serve.py.
+  TODO after launch: verify new tree version (likely 1_0), new classes
+  (Duelist, Shadow, Marauder, Templar), new gems/uniques, re-run smoke test.
