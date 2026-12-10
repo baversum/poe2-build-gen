@@ -64,6 +64,7 @@ def main() -> int:
     ap.add_argument("--support-combos", type=int, default=12, help="how many support combos to try")
     ap.add_argument("--supports-per-combo", type=int, default=4)
     ap.add_argument("--notables", type=int, default=6)
+    ap.add_argument("--no-gear", action="store_true", help="skip the default budget item set")
     ap.add_argument("--data", default=os.environ.get("POB2_DATA") or
                     os.path.join(os.environ.get("RUNTIME_DIR", "/tmp/poe2-build-gen-runtime"), "data"))
     args = ap.parse_args()
@@ -82,21 +83,49 @@ def main() -> int:
     print(f"class={args.cls} skill={args.skill} level={args.level} points={points} "
           f"allocated={len(allocated)} notables_targeted={sorted(notables)}", file=sys.stderr)
 
-    # support combos: top tag-matched supports, take combinations
-    supports = pobgen.supports_for_tags(active_tags, max_supports=8)
-    k = min(args.supports_per_combo, len(supports))
-    combos = list(itertools.combinations(supports, k))[: args.support_combos]
-    print(f"{len(combos)} support combos x 1 active", file=sys.stderr)
+    # supports: PoB2-compatible ones only (requireSkillTypes matching), then
+    # keep those that actually raise DPS when socketed alone (evaluated)
+    gear = None if args.no_gear else pobgen.default_gear(active_tags, args.level)
+    candidates = pobgen.supports_for_active(active, max_supports=20)
+    print(f"{len(candidates)} PoB2-compatible supports for {args.skill}", file=sys.stderr)
 
     results = []
     with PobDaemon() as pob:
+        def ev(gems):
+            xml = pobgen.make_build_xml(args.cls, args.ascend, args.level, gems,
+                                        allocated, items=gear)
+            return pob.eval_xml(xml)
+
+        base_gem = {"name": active["name"], "gem_id": active["id"],
+                    "skill_id": active["skillId"], "level": min(args.level, 20)}
+        base_stats = ev([base_gem])
+        base_dps = base_stats.get("TotalDPS", 0)
+        print(f"base DPS={base_dps:.1f}", file=sys.stderr)
+
+        # filter supports by measured delta DPS
+        good = []
+        for s in candidates:
+            g = [base_gem, {"name": s["name"], "gem_id": s["id"],
+                            "skill_id": s["skillId"], "level": min(args.level, 20)}]
+            st = ev(g)
+            delta = st.get("TotalDPS", 0) - base_dps
+            if delta > 0:
+                good.append((delta, s))
+        good.sort(key=lambda x: -x[0])
+        supports = [s for _, s in good[:8]]
+        print(f"supports with +DPS: {[s['name'] for s in supports]}", file=sys.stderr)
+
+        combos = list(itertools.combinations(supports, min(args.supports_per_combo, len(supports))))[: args.support_combos]
+        if not combos:
+            combos = [()]
+        print(f"{len(combos)} support combos", file=sys.stderr)
         for combo in combos:
-            gems = [{"name": active["name"], "gem_id": active["id"],
-                     "skill_id": active["skillId"], "level": min(args.level, 20)}]
+            gems = [dict(base_gem)]
             for s in combo:
                 gems.append({"name": s["name"], "gem_id": s["id"],
-                             "skill_id": s["skillId"], "level": 1})
-            xml = pobgen.make_build_xml(args.cls, args.ascend, args.level, gems, allocated)
+                             "skill_id": s["skillId"], "level": min(args.level, 20)})
+            xml = pobgen.make_build_xml(args.cls, args.ascend, args.level, gems,
+                                        allocated, items=gear)
             stats = pob.eval_xml(xml)
             if "__error" in stats:
                 print(f"  eval error: {stats['__error'][:100]}", file=sys.stderr)

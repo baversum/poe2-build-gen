@@ -68,6 +68,25 @@ for id, g in pairs(data.gems) do
     rec.skillId = g.grantedEffect.id
     rec.grantedEffectName = g.grantedEffect.name
     rec.isSupport = type(g.grantedEffect.id) == "string" and g.grantedEffect.id:find("^Support") ~= nil
+    -- skill type ids (SkillType enum) for support-compatibility matching
+    if type(g.grantedEffect.skillTypes) == "table" then
+      local ids = {}
+      for id in pairs(g.grantedEffect.skillTypes) do ids[#ids + 1] = id end
+      table.sort(ids)
+      rec.skillTypeIds = ids
+    end
+    if type(g.grantedEffect.requireSkillTypes) == "table" then
+      local ids = {}
+      for id in pairs(g.grantedEffect.requireSkillTypes) do ids[#ids + 1] = id end
+      table.sort(ids)
+      rec.requireSkillTypes = ids
+    end
+    if type(g.grantedEffect.excludeSkillTypes) == "table" then
+      local ids = {}
+      for id in pairs(g.grantedEffect.excludeSkillTypes) do ids[#ids + 1] = id end
+      table.sort(ids)
+      rec.excludeSkillTypes = ids
+    end
   end
   gems[#gems + 1] = rec
   n = n + 1
@@ -131,6 +150,38 @@ for _, c in pairs(tree.classes or {}) do
 end
 table.sort(classes, function(a, b) return (a.name or "") < (b.name or "") end)
 writeJson("classes.json", classes)
+
+-- ITEM BASES (data.itemBases): keep equippable bases with low level req
+local keepTypes = {
+  Staff = true, Wand = true, Sceptre = true, Axe = true, Sword = true, Mace = true,
+  Bow = true, Claw = true, Dagger = true, Crossbow = true, Spear = true, Flail = true,
+  ["Body Armour"] = true, Helmet = true, Gloves = true, Boots = true, Belt = true,
+  Ring = true, Amulet = true, Shield = true, Quiver = true, Charm = true,
+}
+local bases = {}
+local nb = 0
+for id, b in pairs(data.itemBases or {}) do
+  if b.name and keepTypes[b.type] then
+    local lvl = type(b.req) == "table" and (b.req.level or 0) or 0
+    if lvl <= 70 then
+      bases[#bases + 1] = {
+        id = id, name = b.name, type = b.type,
+        tags = ser(b.tags, 1), implicit = b.implicit,
+        req = ser(b.req, 1), socketLimit = b.socketLimit, quality = b.quality,
+      }
+      nb = nb + 1
+    end
+  end
+end
+table.sort(bases, function(a, b) return (a.name or "") < (b.name or "") end)
+writeJson("bases.json", { count = nb, bases = bases })
+
+-- SkillType enum: id -> name (for requireSkillTypes matching)
+local skilltypes = {}
+for name, id in pairs(SkillType or {}) do
+  skilltypes[tostring(id)] = name
+end
+writeJson("skilltypes.json", skilltypes)
 
 print = realPrint
 print("DONE dump_data")

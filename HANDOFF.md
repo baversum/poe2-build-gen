@@ -81,13 +81,31 @@ IMPORTANT gotchas solved on 2026-12-10:
 - Verified: Witch+Fireball lvl 90 -> TotalDPS=373, Life=1322 (vs Warrior+Fireball
   DPS=135: class choice is correctly reflected by the scorer). Generated XML is
   accepted by PoB2 and round-trips through encode/decode.
-- Known limits: no items yet (resists negative, no weapon -> attack builds weak);
-  supports at level 1 barely move DPS; tree fill is greedy BFS (no per-candidate
-  tree optimization yet — that is M3); support gem choice needs gem levels > 1.
+- Known limits: tree fill is greedy BFS (no per-candidate tree optimization yet —
+  that is M3).
+
+## M2 polish (2026-12-10, later): items + correct support matching
+
+- `dump_data.lua` also dumps `bases.json` (1397 item bases: name/type/tags/implicit/req)
+  and `skilltypes.json` (SkillType enum id->name). Gems now carry `skillTypeIds`,
+  `requireSkillTypes`, `excludeSkillTypes`.
+- `pobgen.default_gear()` — budget leveling item set: weapon base matched to the
+  archetype (element staff for spells, weapon-tag base for attacks) + armour pieces
+  with life/resists. Item text format: RARE needs a rare-name line between
+  `Rarity:` and the base (`Rarity: RARE\nNew Item\n<base>\n<mods>`), else the base
+  line is eaten as the rare name and mods are lost.
+- `pobgen.supports_for_active()` — PoB2-compatible supports only:
+  `requireSkillTypes ⊆ active.skillTypeIds` and no `excludeSkillTypes` overlap
+  (naive tag overlap picks supports PoB2 would never link, e.g. Volcanic Eruption
+  on Fireball: requires Attack). Verified: supports DO apply when compatible
+  (Multishot changes Fireball DPS), the earlier zero-delta was a selection bug.
+- `search_m2.py` now: evaluates each compatible support alone, keeps the ones with
+  measured +DPS, then searches combos of the best. Witch+Fireball lvl 90:
+  base DPS 664 -> 750 with ["Uhtred's Exodus", "Dialla's Desire"], Life 1930,
+  resists capped-ish (29 after difficulty penalties), PoB code emitted.
 
 Next: M3 = full search (all classes/skills, per-candidate tree local search,
-Pareto output). Before that, M2 polish: add basic item templates per slot so
-resists/weapon DPS are realistic.
+Pareto output). Gear synthesis from the real mod pool is M4.
 
 ## Conventions
 

@@ -30,11 +30,16 @@ def load_data(data_dir: str = DATA_DIR):
         classes = json.load(f)
     with open(os.path.join(data_dir, "gems.json")) as f:
         gems = json.load(f)
+    bases_path = os.path.join(data_dir, "bases.json")
+    bases = {"bases": []}
+    if os.path.exists(bases_path):
+        with open(bases_path) as f:
+            bases = json.load(f)
     nodes = {n["id"]: n for n in tree["nodes"]}
     gems_by_name = {g["name"]: g for g in gems["gems"] if g.get("name")}
     _cache.update({
         "tree": tree, "nodes": nodes, "classes": {c["name"]: c for c in classes},
-        "gems": gems["gems"], "gems_by_name": gems_by_name,
+        "gems": gems["gems"], "gems_by_name": gems_by_name, "bases": bases["bases"],
     })
     return _cache
 
@@ -102,9 +107,96 @@ GEM_ATTRS = ('count="1" level="{level}" quality="0" nameSpec="{name}" '
              'enableGlobal1="true" enableGlobal2="true" corrupted="false"')
 
 
+def xml_escape(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def pick_base(bases, type_substr: str, max_level: int = 20, elem_hint: str | None = None) -> dict | None:
+    """Pick an item base by type substring (e.g. 'Staff', 'Axe'), low level req."""
+    cands = [b for b in bases
+             if type_substr.lower() in (b.get("type") or "").lower()
+             and (b.get("req") or {}).get("level", 0) <= max_level]
+    if elem_hint and cands:
+        hinted = [b for b in cands if elem_hint.lower() in b["name"].lower()]
+        if hinted:
+            cands = hinted
+    cands.sort(key=lambda b: -((b.get("req") or {}).get("level", 0)))
+    return cands[0] if cands else None
+
+
+def make_item_text(base_name: str, mods: list[str], rarity: str = "RARE") -> str:
+    # PoB2 item parser: RARE items need a rare-name line between Rarity and the base
+    if rarity == "RARE":
+        return "\n".join([f"Rarity: {rarity}", "New Item", base_name] + mods)
+    return "\n".join([f"Rarity: {rarity}", base_name] + mods)
+
+
+ELEM_STAFF = {"fire": "Ashen Staff", "cold": "Gelid Staff", "lightning": "Voltaic Staff"}
+WEAPON_TAG_TO_TYPE = {
+    "axe": "Axe", "sword": "Sword", "mace": "Mace", "bow": "Bow", "claw": "Claw",
+    "dagger": "Dagger", "crossbow": "Crossbow", "spear": "Spear", "flail": "Flail",
+    "wand": "Wand", "staff": "Staff",
+}
+
+
+def default_gear(active_tags: set, level: int = 90) -> dict:
+    """A simple 'budget leveling' item set: weapon matching the archetype plus
+    armour pieces with life + resists so resists cap at 75."""
+    d = load_data()
+    bases = d["bases"]
+    max_lvl = min(level, 68)
+    gear = {}
+
+    # weapon
+    elem = next((e for e in ("fire", "cold", "lightning", "chaos") if e in active_tags), None)
+    if "spell" in active_tags:
+        staff = ELEM_STAFF.get(elem, "Voltaic Staff")
+        base = pick_base(bases, "Staff", max_lvl, elem_hint=elem.capitalize() if elem else None) \
+            or next((b for b in bases if b["name"] == staff), None)
+        mods = ["60% increased Spell Damage"]
+        if elem:
+            mods.append(f"+2 to Level of all {elem.capitalize()} Spell Skills")
+        gear["Weapon 1"] = make_item_text(base["name"], mods) if base else None
+    elif "attack" in active_tags:
+        wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
+        base = pick_base(bases, wtype, max_lvl)
+        mods = ["60% increased Physical Damage", "Adds 10 to 20 Physical Damage"]
+        gear["Weapon 1"] = make_item_text(base["name"], mods) if base else None
+    else:
+        base = pick_base(bases, "Staff", max_lvl)
+        gear["Weapon 1"] = make_item_text(base["name"], ["+2 to Level of all Spell Skills"]) if base else None
+    gear = {k: v for k, v in gear.items() if v}
+
+    # armour pieces: life + one resist each (cycle fire/cold/lightning/chaos)
+    pieces = [
+        ("Helmet", "Helmet", ["+# to maximum Life", "+#% to Fire Resistance"]),
+        ("Body Armour", "Body Armour", ["+# to maximum Life", "+#% to Cold Resistance"]),
+        ("Gloves", "Gloves", ["+# to maximum Life", "+#% to Lightning Resistance"]),
+        ("Boots", "Boots", ["+# to maximum Life", "+#% to Chaos Resistance", "10% increased Movement Speed"]),
+        ("Belt", "Belt", ["+# to maximum Life", "+#% to Fire Resistance"]),
+        ("Amulet", "Amulet", ["+# to maximum Life", "+#% to Cold Resistance"]),
+        ("Ring 1", "Ring", ["+# to maximum Life", "+#% to Lightning Resistance"]),
+        ("Ring 2", "Ring", ["+# to maximum Life", "+#% to all Elemental Resistances"]),
+    ]
+    life_val = min(90, 20 + level // 2)
+    for slot, tsubstr, mods in pieces:
+        base = pick_base(bases, tsubstr, max_lvl)
+        if not base:
+            continue
+        real_mods = [m.replace("+# to maximum Life", f"+{life_val} to maximum Life")
+                     .replace("+#% to Fire Resistance", "+30% to Fire Resistance")
+                     .replace("+#% to Cold Resistance", "+30% to Cold Resistance")
+                     .replace("+#% to Lightning Resistance", "+30% to Lightning Resistance")
+                     .replace("+#% to Chaos Resistance", "+30% to Chaos Resistance")
+                     .replace("+#% to all Elemental Resistances", "+15% to all Elemental Resistances")
+                     for m in mods]
+        gear[slot] = make_item_text(base["name"], real_mods)
+    return gear
+
+
 def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
                    gems: list[dict], allocated_nodes: list[int],
-                   title: str = "M2") -> str:
+                   title: str = "M2", items: dict | None = None) -> str:
     """gems: list of dicts with keys name, gem_id, skill_id, level (active first)."""
     d = load_data()
     cls = d["classes"][class_name]
@@ -123,6 +215,17 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
             level=g.get("level", 20), name=g["name"],
             skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
         for g in gems)
+    items_xml = "<Items/>"
+    if items:
+        item_tags = []
+        slot_tags = []
+        for i, (slot, text) in enumerate(sorted(items.items()), start=1):
+            item_tags.append(f'  <Item id="{i}">\n{xml_escape(text)}\n  </Item>')
+            slot_tags.append(f'    <Slot name="{slot}" itemId="{i}"/>')
+        items_xml = ('<Items activeItemSet="1" useSecondWeaponSet="false">\n'
+                     + "\n".join(item_tags)
+                     + f'\n  <ItemSet id="1" title="{title}" useSecondWeaponSet="false">\n'
+                     + "\n".join(slot_tags) + "\n  </ItemSet>\n</Items>")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <PathOfBuilding2>
   <Build targetVersion="0_1" characterLevelAutoMode="false" mainSocketGroup="1" className="{class_name}" viewMode="IMPORT" ascendClassName="{ascend_name}" level="{level}"/>
@@ -136,7 +239,7 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
       </Skill>
     </SkillSet>
   </Skills>
-  <Items/>
+  {items_xml}
   <Config/>
 </PathOfBuilding2>
 """
@@ -157,7 +260,7 @@ def find_gem(name: str) -> dict:
 
 
 def supports_for_tags(active_tags: set, max_supports: int = 4) -> list[dict]:
-    """Pick support gems whose tags overlap the active skill's tags."""
+    """Pick support gems whose tags overlap the active skill's tags (naive)."""
     d = load_data()
     scored = []
     for g in d["gems"]:
@@ -170,6 +273,25 @@ def supports_for_tags(active_tags: set, max_supports: int = 4) -> list[dict]:
             scored.append((overlap, g))
     scored.sort(key=lambda x: -x[0])
     return [g for _, g in scored[:max_supports]]
+
+
+def supports_for_active(active: dict, max_supports: int = 30) -> list[dict]:
+    """Support gems that PoB2 would actually link to this active skill:
+    requireSkillTypes ⊆ active skillTypeIds and excludeSkillTypes ∩ active = ∅."""
+    d = load_data()
+    active_ids = set(active.get("skillTypeIds") or [])
+    out = []
+    for g in d["gems"]:
+        if not g.get("isSupport") or not g.get("skillId"):
+            continue
+        req = set(g.get("requireSkillTypes") or [])
+        exc = set(g.get("excludeSkillTypes") or [])
+        if req and not req <= active_ids:
+            continue
+        if exc & active_ids:
+            continue
+        out.append(g)
+    return out[:max_supports]
 
 
 if __name__ == "__main__":
