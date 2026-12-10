@@ -75,6 +75,7 @@ text.nlabel { fill: #8b93a7; font-size: 26px; pointer-events: none; paint-order:
 .nodeinfo b { color: #fff; }
 circle.tn.start { fill: #3a6a9a; } circle.tn.astart { fill: #7a4a9a; }
 circle.alloc { fill: #e8b34b; stroke: #fff2cf; stroke-width: 1.5; }
+circle.alloc.asc { fill: #c07ae8; stroke: #f0d8ff; }
 .bandg { display: none; } .bandg.on { display: block; }
 """
 
@@ -223,7 +224,10 @@ def tree_svg(p, idx):
             r = (n.get("size") or 54) / 10.0 + 2.5
             nm = esc(n.get("dn") or n.get("name") or "")
             sd = esc("; ".join(str(x) for x in (n.get("sd") or [])))
-            cs.append(f'<circle class="alloc" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}" '
+            acl = "alloc asc" if n.get("ascendancyName") else "alloc"
+            if n.get("ascendancyName"):
+                nm = f'{nm} [{n["ascendancyName"]}]'
+            cs.append(f'<circle class="{acl}" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}" '
                       f'data-name="{nm}" data-stats="{sd}"><title>{tip(n)}</title></circle>')
         on = " on" if i == len(band_sets) - 1 else ""
         groups.append(f'<g class="bandg{on}" data-b="{i}">' + "".join(cs) + "</g>")
@@ -231,11 +235,16 @@ def tree_svg(p, idx):
         f'<button class="bandbtn{" active" if i == len(band_sets)-1 else ""}" data-b="{i}" data-svg="t{idx}">'
         f"{esc(name)} (lvl {lvl})</button>"
         for i, (name, lvl, _) in enumerate(band_sets))
-    # initial view: zoomed on the class start node
-    sn = nodes.get(start_id) if start_id else None
-    if sn:
-        zw = W / 5.0
-        ivb = f"{X(sn) - zw/2:.0f} {Y(sn) - zw/2:.0f} {zw:.0f} {zw:.0f}"
+    # initial view: bounding box of the allocated (final band) nodes + margin,
+    # like Mobalytics/Maxroll build pages (zoomed on the actual tree path)
+    final = band_sets[-1][2] if band_sets else set()
+    pts = [(X(nodes[n]), Y(nodes[n])) for n in final if n in nodes]
+    if pts:
+        axs = [p[0] for p in pts]; ays = [p[1] for p in pts]
+        m = 1200
+        bw = max(max(axs) - min(axs) + 2 * m, 3000)
+        bh = max(max(ays) - min(ays) + 2 * m, 3000)
+        ivb = f"{min(axs) - m:.0f} {min(ays) - m:.0f} {bw:.0f} {bh:.0f}"
     else:
         ivb = f"0 0 {W:.0f} {H:.0f}"
     return (f'<div class="tree-wrap"><div class="tree-bar">{tabs}'

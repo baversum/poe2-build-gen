@@ -298,3 +298,20 @@ generic), Fireball 5552, supports = Fire Penetration II / Elemental Focus / Fire
 Attunement / Controlled Destruction / Supercritical, resists 47/47/47/75 effective,
 budget/mid/endgame variants 3577/4572/5552 (Fireball). Report shows archetype card
 (title, mechanic, description) + interactive tree per build.
+
+## 2026-12-10/11 — ascendancy bug fix, Mobalytics-like tree, Lightning Warp archetype
+
+1. **Ascendancy points bug fixed**: tree nodes carry `ascendancyName`; bfs_allocate now
+   takes `allow_ascendancy` (main tree never allocates ascendancy nodes; asc start only
+   its own cluster). `alloc_ascendancy_nodes` greedily picks the best 8 keyword-scored
+   nodes of the CHOSEN ascendancy. hill_climb swaps exclude ascendancy nodes.
+   Verified: Witch/Witch1 alloc = 111 main + exactly 8 Infernalist nodes.
+2. **Tree UI**: initial view = bounding box of allocated nodes (like Mobalytics build
+   pages), ascendancy nodes highlighted purple with [Ascendancy] label, hover/click
+   info panel, notable labels, band tabs, pan/zoom.
+3. **Hand-researched archetype `skill:Lightning Warp`** (from 0.5 LW-Infernalist builds:
+   Pyromantic Pact + Bringer of Flame => all damage incl. lightning contributes to
+   ignite; low-life/ES, crit, triggers, culling). Skill-specific archetypes now take
+   precedence in get_archetype. Mode skill=Lightning Warp proposes Witch/Infernalist
+   25.9k DPS (Sorceress/Stormweaver 32.6k #1), res 43/43/43/75, supports
+   Lightning Penetration/Elemental Focus/Lightning Attunement/Esh's Prowess/Supercritical.

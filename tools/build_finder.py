@@ -132,7 +132,7 @@ def hill_climb_pool(pool, make_xml, nodes, start_id, allocated, keywords, iters,
         addable = set()
         for n in allocated:
             for c in pobgen.node_links(nodes, n):
-                if c in nodes and c not in allocated:
+                if c in nodes and c not in allocated and not pobgen.is_ascendancy_node(nodes[c]):
                     addable.add(c)
         if not addable:
             break
@@ -150,20 +150,20 @@ def hill_climb_pool(pool, make_xml, nodes, start_id, allocated, keywords, iters,
     return sorted(allocated), stats
 
 
-def alloc_with_ascendancy(d, cls, ascend_internal_id, points):
-    """Allocate ascendancy nodes first (up to 8 asc points), then main tree."""
-    asc_pts = min(8, max(points // 4, 0)) if ascend_internal_id else 0
+def alloc_with_ascendancy(d, cls, ascend_internal_id, points, keywords=None):
+    """Allocate up to 8 ascendancy points in the CHOSEN ascendancy only
+    (greedy by keyword score), then fill the main tree (ascendancy nodes of
+    other ascendancies are never allocatable)."""
     allocated = []
     if ascend_internal_id:
         asc = next((a for a in cls["ascendancies"] if a.get("internalId") == ascend_internal_id), None)
         if asc and asc.get("startNodeId") in d["nodes"]:
-            allocated += pobgen.bfs_allocate(d["nodes"], asc["startNodeId"], asc_pts,
-                                             ordered=True)
+            allocated += pobgen.alloc_ascendancy_nodes(
+                d["nodes"], asc.get("name"), asc["startNodeId"], n=8, keywords=keywords)
     remaining = points - len(allocated)
     if remaining > 0:
         allocated += pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], remaining,
                                          ordered=True)
-    # dedupe, keep order
     seen = set()
     out = []
     for n in allocated:
@@ -274,7 +274,7 @@ def choose_ascendancy(pool, cls_name, active, supports, gear, level, config, d, 
     for asc in cls["ascendancies"]:
         if not asc.get("internalId"):
             continue  # the "None" entry
-        alloc = alloc_with_ascendancy(d, cls, asc["internalId"], points)
+        alloc = alloc_with_ascendancy(d, cls, asc["internalId"], points, kw)
         cands.append((asc["internalId"], alloc))
     xmls = []
     for asc_id, alloc in cands:
@@ -426,7 +426,7 @@ def main() -> int:
                 ascend = None
                 if args.ascend:
                     ascend = args.ascend
-                    allocated = alloc_with_ascendancy(d, cls, ascend, points)
+                    allocated = alloc_with_ascendancy(d, cls, ascend, points, kw)
                 elif args.with_ascend:
                     ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
                                                              gear, level, config, d, points, kw)
@@ -450,13 +450,15 @@ def main() -> int:
             class_names = [c.strip() for c in args.classes.split(",")] if args.classes else list(d["classes"].keys())
             for cls_name in class_names:
                 cls = d["classes"][cls_name]
-                kw = [elem.capitalize() if elem else "Damage", "Damage", "Resistance", "maximum Life"]
+                arch = pobgen.get_archetype(cls_name, args.ascend, active)
+                kw = list(arch.get("keywords") or []) + [elem.capitalize() if elem else "Damage", "Damage", "Resistance", "maximum Life"]
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}; notables.update(res_nodes(d["nodes"]))
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
                 gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active), arch=arch)
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
-                                            level, max_cands=40, top=5, config=config)
+                                            level, max_cands=40, top=5, config=config,
+                                            pref=arch.get("supports_pref"))
                 stats, _ = evaluate(pob, cls_name, None, active, supports, allocated, gear,
                                     level, config=config)
                 if stats.get("TotalDPS", 0) <= 0:
@@ -464,7 +466,7 @@ def main() -> int:
                 ascend = None
                 if args.ascend:
                     ascend = args.ascend
-                    allocated = alloc_with_ascendancy(d, cls, ascend, points)
+                    allocated = alloc_with_ascendancy(d, cls, ascend, points, kw)
                 elif args.with_ascend:
                     ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
                                                              gear, level, config, d, points, kw)
@@ -505,7 +507,7 @@ def main() -> int:
                                                 level, max_cands=40, top=5, config=config)
                     ascend = args.ascend
                     if ascend:
-                        allocated = alloc_with_ascendancy(d, cls, ascend, points)
+                        allocated = alloc_with_ascendancy(d, cls, ascend, points, kw)
                     variants = None
                     if args.craft and variant_tiers:
                         last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = cls_name, None, allocated, active
@@ -549,7 +551,7 @@ def main() -> int:
             gear2, plan2 = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active),
                                      arch=arch)
             if p.get("ascendancy"):
-                allocated2 = alloc_with_ascendancy(d, cls, p["ascendancy"], points)
+                allocated2 = alloc_with_ascendancy(d, cls, p["ascendancy"], points, kw)
             else:
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}
                 notables.update(res_nodes(d["nodes"]))

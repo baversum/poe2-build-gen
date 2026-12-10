@@ -97,6 +97,9 @@ def ascend_name_for(cls_name: str, ascend_id) -> str | None:
 def get_archetype(cls_name: str | None = None, ascend_id=None, active: dict | None = None) -> dict:
     """Archetype by ascendancy name, else by active-skill element, else by kind."""
     archs = load_archetypes()
+    # skill-specific archetype wins (e.g. skill:Lightning Warp)
+    if active and active.get("name") and f"skill:{active['name']}" in archs:
+        return dict(archs[f"skill:{active['name']}"], key=f"skill:{active['name']}")
     name = ascend_name_for(cls_name, ascend_id) if (cls_name and ascend_id) else None
     if name and name in archs:
         return dict(archs[name], key=name)
@@ -119,22 +122,69 @@ def node_links(nodes, n_id):
     return n.get("linkedId") or n.get("connections") or []
 
 
+def is_ascendancy_node(node) -> bool:
+    return bool(node.get("ascendancyName"))
+
+
+def alloc_ascendancy_nodes(nodes, asc_name: str, start_id: int, n: int = 8,
+                            keywords: list | None = None):
+    """Greedy: from the ascendancy start, repeatedly add the best keyword-scoring
+    node of THIS ascendancy only (ascendancyName == asc_name), up to n points."""
+    out = [start_id]
+    allocated = {start_id}
+    kw = keywords or []
+
+    def val(nid):
+        n = nodes[nid]
+        text = (str(n.get("dn") or "") + " " + " ".join(n.get("stats") or [])).lower()
+        v = sum(2.0 for k in kw if k.lower() in text)
+        if n.get("isNotable"):
+            v *= 3
+        if n.get("isKeystone"):
+            v *= 4
+        return v
+
+    while len(out) < n:
+        cands = set()
+        for a in out:
+            for l in node_links(nodes, a):
+                nd = nodes.get(l)
+                if nd and l not in allocated and nd.get("ascendancyName") == asc_name:
+                    cands.add(l)
+        if not cands:
+            break
+        best = max(cands, key=val)
+        allocated.add(best)
+        out.append(best)
+    return out
+
+
 def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
-                 ordered: bool = False):
+                 ordered: bool = False, allow_ascendancy: str | None = None):
     """Allocate `points` nodes reachable from start_id. BFS order; if `prefer`
     (set of node ids, e.g. notables matching the archetype) is given, those are
     prioritized: we path to each preferred node (shortest path) before filling
-    with plain BFS nodes. If ordered, returns the BFS allocation order (list)."""
+    with plain BFS nodes. If ordered, returns the BFS allocation order (list).
+    Ascendancy nodes (ascendancyName set) are only allocatable when
+    allow_ascendancy matches their ascendancy name."""
     order = []
     allocated = set()
     start = nodes.get(start_id)
     if start is None:
         raise ValueError(f"start node {start_id} not in tree")
+
+    def allowed(nid):
+        n = nodes.get(nid)
+        if n is None:
+            return False
+        an = n.get("ascendancyName")
+        return an is None or an == allow_ascendancy
+
     allocated.add(start_id)
     order.append(start_id)
 
     def path_to(target):
-        """BFS shortest path start->target; returns list of node ids or None."""
+        """BFS shortest path start->target through allowed nodes; or None."""
         if target in allocated:
             return []
         prev = {start_id: None}
@@ -148,7 +198,7 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
                     cur = prev[cur]
                 return path[::-1]
             for nxt in node_links(nodes, cur):
-                if nxt in nodes and nxt not in prev:
+                if nxt in nodes and nxt not in prev and allowed(nxt):
                     prev[nxt] = cur
                     q.append(nxt)
         return None
@@ -176,7 +226,7 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
     while q and len(allocated) < points:
         cur = q.popleft()
         for nxt in node_links(nodes, cur):
-            if nxt in nodes and nxt not in seen:
+            if nxt in nodes and nxt not in seen and allowed(nxt):
                 seen.add(nxt)
                 allocated.add(nxt)
                 order.append(nxt)
