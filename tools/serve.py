@@ -25,77 +25,126 @@ DATA = os.environ.get("POB2_DATA") or os.path.join(
     os.environ.get("RUNTIME_DIR", "/tmp/poe2-build-gen-runtime"), "data")
 LAST_JSON = "/tmp/poe2-build-gen-last.json"
 LAST_HTML = "/tmp/poe2-build-gen-last.html"
+LAST_META = "/tmp/poe2-build-gen-last-meta.json"
 RUNNING = {"active": False, "log": ""}
 
 INDEX = """<!doctype html><html><head><meta charset="utf-8"><title>poe2-build-gen</title>
 <style>
-body { font-family: system-ui, sans-serif; background:#14161c; color:#d7dae0; max-width:760px; margin:30px auto; }
-h1 { color:#e8b34b; } label { display:block; margin-top:10px; font-size:13px; color:#9ab; }
-select, input[type=number] { width:100%; padding:7px; background:#1c1f27; color:#d7dae0; border:1px solid #2c303c; border-radius:5px; }
+body { font-family: system-ui, sans-serif; background:#14161c; color:#d7dae0; max-width:780px; margin:30px auto; padding:0 12px; }
+h1 { color:#e8b34b; } label { display:block; margin-top:12px; font-size:13px; color:#9ab; }
+select, input[type=number], input[type=text] { width:100%; padding:7px; background:#1c1f27; color:#d7dae0; border:1px solid #2c303c; border-radius:5px; box-sizing:border-box; }
 .row { display:flex; gap:10px; } .row > div { flex:1; }
-button { margin-top:16px; padding:10px 22px; background:#e8b34b; border:0; border-radius:6px; font-weight:bold; cursor:pointer; }
+button { margin-top:18px; padding:10px 22px; background:#e8b34b; border:0; border-radius:6px; font-weight:bold; cursor:pointer; }
+button:disabled { background:#555; cursor:wait; }
 .hint { font-size:12px; color:#889; }
+details { margin-top:12px; border:1px solid #2c303c; border-radius:6px; padding:8px; }
+summary { cursor:pointer; color:#7fb4e8; }
+.chk { display:flex; gap:8px; align-items:center; margin-top:10px; font-size:13px; }
+.chk input { width:auto; }
 </style></head><body>
-<h1>poe2-build-gen — build finder</h1>
+<h1>poe2-build-gen — trouve ton build PoE2</h1>
 <form id="f">
-  <label>Mode</label>
+  <label>Je veux…</label>
   <select name="mode" id="mode">
-    <option value="class">I pick a CLASS → best builds for it</option>
-    <option value="skill">I pick a SKILL → classes/ascendancies that make it viable</option>
-    <option value="unique">I pick a UNIQUE → builds built around it</option>
+    <option value="class">Choisir une CLASSE → les meilleurs builds pour cette classe</option>
+    <option value="skill">Choisir une SKILL → quelles classes/ascendances la rendent viable</option>
+    <option value="unique">Choisir un UNIQUE → des builds construits autour</option>
   </select>
   <div class="row">
-    <div><label>Class (mode class, or to restrict)</label><select name="cls" id="cls"></select></div>
-    <div><label>Ascendancy</label><select name="ascend" id="ascend">
-      <option value="auto">auto — test all, keep best</option>
-      <option value="">none</option></select></div>
-    <div><label>Element</label><select name="element" id="element">
-      <option value="">(any)</option><option>fire</option><option>cold</option>
+    <div id="w-cls"><label>Classe</label><select name="cls" id="cls"></select></div>
+    <div id="w-asc"><label>Ascendance</label><select name="ascend" id="ascend">
+      <option value="auto">auto — tester toutes, garder la meilleure</option>
+      <option value="">aucune</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>Élément</label><select name="element" id="element">
+      <option value="">(peu importe)</option><option>fire</option><option>cold</option>
       <option>lightning</option><option>chaos</option><option>physical</option></select></div>
+    <div id="w-skill" style="display:none"><label>Skill</label>
+      <input type="text" id="skill-search" placeholder="rechercher…" oninput="filterList('skill')">
+      <select name="skill" id="skill" size="4"></select></div>
+    <div id="w-unique" style="display:none"><label>Unique</label>
+      <input type="text" id="unique-search" placeholder="rechercher…" oninput="filterList('unique')">
+      <select name="unique" id="unique" size="4"></select></div>
   </div>
   <div class="row">
-    <div><label>Skill (mode skill)</label><select name="skill" id="skill"></select></div>
-    <div><label>Unique (mode unique)</label><select name="unique" id="unique"></select></div>
+    <div><label>Niveau</label><input type="number" name="level" value="90" min="1" max="100"></div>
+    <div><label>Boss visé</label><select name="boss">
+      <option value="">(zone normale)</option><option>Boss</option><option>Pinnacle</option><option>Uber</option></select></div>
+    <div><label>Nb de builds</label><input type="number" name="top" value="3" min="1" max="20"></div>
   </div>
-  <div class="row">
-    <div><label>Level</label><input type="number" name="level" value="90"></div>
-    <div><label>Boss config</label><select name="boss">
-      <option value="">(none)</option><option>Boss</option><option>Pinnacle</option><option>Uber</option></select></div>
-    <div><label>Top N</label><input type="number" name="top" value="3"></div>
-  </div>
-  <label><input type="checkbox" name="craft" checked> craft gear from real mod pool + craft plan (M4)</label>
-  <label><input type="checkbox" name="variants" checked> budget variants (budget,mid as ItemSets + costs)</label>
-  <label><input type="checkbox" name="with_ascend"> test all ascendancies</label>
-  <div class="row">
-    <div><label>Workers (parallel PoB2)</label><input type="number" name="workers" value="4"></div>
-    <div><label>Tree climb iters</label><input type="number" name="iters" value="3"></div>
-  </div>
-  <button type="submit">Generate builds</button>
+  <div class="chk"><input type="checkbox" name="craft" id="craft" checked>
+    <label for="craft" style="margin:0">Plan de craft détaillé par emplacement (mods réels, essences, coûts)</label></div>
+  <div class="chk"><input type="checkbox" name="variants" id="variants" checked>
+    <label for="variants" style="margin:0">Variantes de budget (débutant / milieu de jeu) avec coûts</label></div>
+  <details><summary>Options avancées</summary>
+    <div class="row">
+      <div><label>Workers parallèles (PoB2)</label><input type="number" name="workers" value="4" min="1" max="16"></div>
+      <div><label>Itérations d'optimisation de l'arbre</label><input type="number" name="iters" value="3" min="0" max="20"></div>
+    </div>
+  </details>
+  <button type="submit" id="go">🔨 Générer les builds</button>
+  <button type="button" id="rerun" style="background:#2c303c;color:#d7dae0">↻ Relancer le dernier run</button>
   <p class="hint" id="status"></p>
 </form>
 <script>
 const $ = id => document.getElementById(id);
+function filterList(which) {
+  const q = $(which + '-search').value.toLowerCase();
+  const sel = $(which);
+  for (const o of sel.options) o.style.display = o.text.toLowerCase().includes(q) ? '' : 'none';
+}
 function loadAsc() {
   fetch('/api/options?class=' + encodeURIComponent($('cls').value)).then(r => r.json()).then(o => {
+    const cur = $('ascend').value;
     $('ascend').length = 2;
     for (const a of (o.ascendancies || []))
-      $('ascend').add(new Option(a.name + '  (' + a.internalId + ')', a.internalId));
+      $('ascend').add(new Option(a.name, a.internalId));
+    if (cur) $('ascend').value = cur;
   });
 }
 fetch('/api/options').then(r => r.json()).then(o => {
   for (const c of o.classes) $('cls').add(new Option(c, c));
-  for (const s of o.skills) $('skill').add(new Option(s, s));
+  for (const sk of o.skills) $('skill').add(new Option(sk, sk));
   for (const u of o.uniques) $('unique').add(new Option(u, u));
   loadAsc();
+  const saved = JSON.parse(localStorage.getItem('lastParams') || 'null');
+  if (saved) for (const k in saved) { const el = $('f').elements[k]; if (el) el.value = saved[k]; }
 });
 $('cls').onchange = loadAsc;
+$('mode').onchange = () => {
+  const m = $('mode').value;
+  $('w-skill').style.display = m === 'skill' ? '' : 'none';
+  $('w-unique').style.display = m === 'unique' ? '' : 'none';
+};
+$('mode').onchange();
+$('rerun').onclick = () => {
+  const saved = localStorage.getItem('lastParams');
+  if (saved) { $('f').onsubmit({preventDefault(){}}); }
+};
 $('f').onsubmit = e => {
   e.preventDefault();
-  $('status').textContent = 'generating… (can take 1-3 min)';
-  const fd = new FormData($('f'));
-  fetch('/api/run', {method: 'POST', body: fd}).then(r => r.json()).then(j => {
-    if (j.ok) { $('status').textContent = 'done → opening report'; location.href = '/report'; }
-    else $('status').textContent = 'error: ' + j.log;
+  const btn = $('go'); btn.disabled = true;
+  const t0 = Date.now();
+  const params = {};
+  new FormData($('f')).forEach((v, k) => params[k] = v);
+  localStorage.setItem('lastParams', JSON.stringify(params));
+  $('status').textContent = 'Génération en cours…';
+  fetch('/api/run', {method: 'POST', body: new FormData($('f'))}).then(r => r.json()).then(async j => {
+    if (!j.ok) { $('status').textContent = '❌ ' + (j.log || 'déjà en cours'); btn.disabled = false; return; }
+    for (;;) {
+      await new Promise(r => setTimeout(r, 2000));
+      const st = await (await fetch('/api/status')).json();
+      if (st.active) {
+        $('status').textContent = `Génération en cours… ${((Date.now()-t0)/1000).toFixed(0)} s`;
+      } else {
+        btn.disabled = false;
+        if (st.ok === false) { $('status').textContent = '❌ erreur : ' + (st.log || '').slice(-300); return; }
+        $('status').textContent = 'terminé → rapport ouvert';
+        location.href = '/report?ts=' + Date.now();
+        break;
+      }
+    }
   });
 };
 </script></body></html>"""
@@ -128,7 +177,7 @@ def run_finder(params):
            "--iters", params.get("iters", ["3"])[0],
            "--data", DATA]
     if params.get("cls"):
-        if mode == "skill":
+        if mode in ("skill", "unique"):
             cmd += ["--classes", params["cls"][0]]
         else:
             cmd += ["--class", params["cls"][0]]
@@ -149,12 +198,20 @@ def run_finder(params):
         cmd += ["--ascend", asc]
     elif params.get("with_ascend"):
         cmd.append("--with-ascend")
+    import time as _t
+    t0 = _t.time()
     env = dict(os.environ)
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800)
     with open(LAST_JSON, "w") as f:
         f.write(proc.stdout)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "report.py"), LAST_JSON, LAST_HTML],
-                       capture_output=True, text=True)
+    meta = {k: params.get(k, [""])[0] for k in
+            ("mode", "cls", "ascend", "element", "skill", "unique", "level", "boss", "top")}
+    meta["date"] = _t.strftime("%Y-%m-%d %H:%M")
+    meta["durée_s"] = int(_t.time() - t0)
+    with open(LAST_META, "w") as f:
+        json.dump(meta, f)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "report.py"), LAST_JSON, LAST_HTML,
+                        "--meta", LAST_META], capture_output=True, text=True)
     return proc.returncode == 0 and os.path.exists(LAST_HTML), (proc.stderr or r.stderr)[-2000:]
 
 
@@ -181,7 +238,14 @@ class H(BaseHTTPRequestHandler):
             self._send(200, json.dumps(RUNNING).encode(), "application/json")
         elif path == "/report":
             if os.path.exists(LAST_HTML):
-                self._send(200, open(LAST_HTML, "rb").read())
+                body = open(LAST_HTML, "rb").read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             else:
                 self._send(200, b"<p>No report yet - generate builds first.</p>")
         else:

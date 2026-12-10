@@ -400,6 +400,8 @@ def main() -> int:
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
                                   variants=variants, leveling=leveling_opts(elem, kind))
+                if (p["stats"].get("TotalDPS") or 0) <= 0:
+                    continue
                 proposals.append(p)
                 print(f"[{cls_name}/{active['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f} sup={p['supports']}", file=sys.stderr)
@@ -485,7 +487,17 @@ def main() -> int:
                           f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
 
     proposals.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
-    out = proposals[: args.top]
+    seen = set()
+    deduped = []
+    for p in proposals:
+        key = json.dumps([p.get("stats"), p.get("skill"), p.get("ascendancy"),
+                          [c.get("base") for c in (p.get("craft_plan") or [])]],
+                         sort_keys=True, default=str)
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(p)
+    out = deduped[: args.top]
     print(json.dumps(out, indent=2))
     return 0
 

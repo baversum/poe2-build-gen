@@ -374,8 +374,8 @@ def pick_skill_for_band(element: str, kind: str, band_level: int,
     pool = pool if pool is not None else active_skills(element, kind)
     if not pool:
         pool = active_skills(element)
-    if not pool:
-        pool = active_skills()
+    if not pool and element:
+        pool = active_skills(element) or active_skills()  # keep element if possible
     if no_buffs:
         dmg = [g for g in pool
                if not (set(g.get("tags") or {}) & {"buff", "aura", "herald", "meta", "warcry", "curse"})]
@@ -805,13 +805,19 @@ def leveling_uniques(element: str | None = None, kind: str | None = None,
         kws.append(element.capitalize())
     if kind:
         kws.append(kind.capitalize())
+    import re as _re
     for u in d["uniques"]:
         if len(u["mods"]) > max_mods:
             continue
         text = " ".join(u["mods"])
-        if kws and not any(kw.lower() in text.lower() for kw in kws):
+        if kws and not any(_re.search(rf"\b{kw.lower()}\b", text.lower()) for kw in kws):
             continue
         if not kws and "to maximum Life" not in text and "Resistance" not in text:
+            continue
+        # skip uniques that are clearly for another weapon kind (e.g. bow for a spell build)
+        if kind == "spell" and _re.search(r"\b(bow|arrow|quiver|crossbow|bolt)\b", text.lower()):
+            continue
+        if kind == "attack" and _re.search(r"\b(spell|wand|staff|cast)\b", text.lower()):
             continue
         out.append({"name": u["name"], "slot": u["slot"],
                     "why": next((m for m in u["mods"]
