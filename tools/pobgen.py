@@ -62,6 +62,13 @@ def load_data(data_dir: str = DATA_DIR):
     return _cache
 
 
+def node_links(nodes, n_id):
+    """Full adjacency of a node: linkedId is the real graph (connections is
+    only a subset and reaches <10% of the tree from a class start)."""
+    n = nodes[n_id]
+    return n.get("linkedId") or n.get("connections") or []
+
+
 def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
                  ordered: bool = False):
     """Allocate `points` nodes reachable from start_id. BFS order; if `prefer`
@@ -90,14 +97,18 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
                     path.append(cur)
                     cur = prev[cur]
                 return path[::-1]
-            for nxt in nodes[cur].get("connections", []):
+            for nxt in node_links(nodes, cur):
                 if nxt in nodes and nxt not in prev:
                     prev[nxt] = cur
                     q.append(nxt)
         return None
 
     if prefer:
-        for t in sorted(prefer, key=lambda t: -len(nodes.get(t, {}).get("connections", []))):
+        if isinstance(prefer, dict):
+            pref_order = sorted(prefer, key=lambda t: -prefer[t])
+        else:
+            pref_order = sorted(prefer, key=lambda t: -len(nodes.get(t, {}).get("connections", [])))
+        for t in pref_order:
             if len(allocated) >= points:
                 break
             path = path_to(t)
@@ -114,7 +125,7 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
     seen = set(allocated)
     while q and len(allocated) < points:
         cur = q.popleft()
-        for nxt in nodes[cur].get("connections", []):
+        for nxt in node_links(nodes, cur):
             if nxt in nodes and nxt not in seen:
                 seen.add(nxt)
                 allocated.add(nxt)
@@ -364,7 +375,11 @@ def pick_skill_for_band(element: str, kind: str, band_level: int,
 
 def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
                      bands: list[dict], items: dict | None = None,
-                     title: str = "roadmap", config: str = "<Config/>") -> str:
+                     title: str = "roadmap", config: str = "<Config/>",
+                     item_sets: list | None = None) -> str:
+    """item_sets: optional list of (variant_title, gear_dict) — emits one
+    <ItemSet> per variant so a single PoB code carries all budget variants
+    (activeItemSet = last one)."""
     """bands: list of {title, level, nodes: [ids], gems: [gem dicts]}.
     Emits one <Spec> per band in <Tree> and one <SkillSet> per band in <Skills>;
     Build level = last band's level, active spec/skillset = last."""
@@ -401,16 +416,22 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
             f'{gem_xml}\n      </Skill>\n    </SkillSet>')
 
     items_xml = "<Items/>"
-    if items:
+    sets = item_sets if item_sets else ([(title, items)] if items else None)
+    if sets:
         item_tags = []
-        slot_tags = []
-        for i, (slot, text) in enumerate(sorted(items.items()), start=1):
-            item_tags.append(f'  <Item id="{i}">\n{xml_escape(text)}\n  </Item>')
-            slot_tags.append(f'    <Slot name="{slot}" itemId="{i}"/>')
-        items_xml = ('<Items activeItemSet="1" useSecondWeaponSet="false">\n'
-                     + "\n".join(item_tags)
-                     + f'\n  <ItemSet id="1" title="{title}" useSecondWeaponSet="false">\n'
-                     + "\n".join(slot_tags) + "\n  </ItemSet>\n</Items>")
+        next_id = 1
+        set_xmls = []
+        for sid, (vtitle, gear) in enumerate(sets, start=1):
+            slot_tags = []
+            for slot, text in sorted(gear.items()):
+                item_tags.append(f'  <Item id="{next_id}">\n{xml_escape(text)}\n  </Item>')
+                slot_tags.append(f'    <Slot name="{slot}" itemId="{next_id}"/>')
+                next_id += 1
+            set_xmls.append(f'  <ItemSet id="{sid}" title="{xml_escape(vtitle)}" '
+                            f'useSecondWeaponSet="false">\n' + "\n".join(slot_tags) +
+                            "\n  </ItemSet>")
+        items_xml = ('<Items activeItemSet="%d" useSecondWeaponSet="false">\n' % len(sets)
+                     + "\n".join(item_tags) + "\n" + "\n".join(set_xmls) + "\n</Items>")
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <PathOfBuilding2>
@@ -583,12 +604,13 @@ def essence_for_mod(mod_id: str, slot_type: str) -> str | None:
 
 
 def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
-                 element: str | None = None, n_mods: int = 3):
+                 element: str | None = None, n_mods: int = 3, ilvl: int | None = None):
     """Gear built from real pool mods. Returns (gear dict slot->item text,
     craft_plan list)."""
     d = load_data()
     bases = d["bases"]
-    ilvl = min(level + 2, 86)
+    if ilvl is None:
+        ilvl = min(level + 2, 86)
     kind = "attack" if "attack" in active_tags else "spell"
     gear = {}
     plan = []
@@ -619,9 +641,13 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
         gear["Weapon 1"] = make_item_text(base["name"], [m["text"] for m in mods])
         plan.append({"slot": "Weapon 1", "base": base["name"],
                      "mods": [{"id": m["id"], "text": m["text"], "ilvl": m["level"]} for m in mods],
+                     "mods_raw": mods, "cost": item_cost(mods),
                      "essence": next((essence_for_mod(m["id"], base["type"]) for m in mods
                                       if essence_for_mod(m["id"], base["type"])), None)})
 
+    # resist coverage: one specific resist on the first 4 armour slots
+    # (fire/cold/lightning/chaos), then "all Elemental Resistances" on the rest,
+    # so the total reaches ~135% per element = 75 effective after the -60 penalty
     resist_cycle = ["Fire", "Cold", "Lightning", "Chaos"]
     used_resist_groups = set()
     for i, (slot, tsubstr) in enumerate([("Helmet", "Helmet"), ("Body Armour", "Body Armour"),
@@ -629,19 +655,18 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                                           ("Amulet", "Amulet"), ("Ring 1", "Ring"), ("Ring 2", "Ring")]):
         if unique and unique_slot(unique) == slot:
             gear[slot] = unique_item_text(unique)
-            plan.append({"slot": slot, "base": "UNIQUE", "unique": unique, "mods": []})
+            plan.append({"slot": slot, "base": "UNIQUE", "unique": unique, "mods": [],
+                         "cost": "trade"})
             continue
         base = pick_base(bases, tsubstr, min(level, 68))
         if not base:
             continue
-        # rotate the target resist per slot so all four get covered; later slots
-        # prefer "all Elemental Resistances" to reach the 75 cap through the -60 penalty
-        target_resist = resist_cycle[i % len(resist_cycle)]
-        if i >= 3:
-            prios = ["to all Elemental Resistances", f"to {target_resist} Resistance"] + \
+        target_resist = resist_cycle[i] if i < 4 else None
+        if target_resist:
+            prios = [f"to {target_resist} Resistance", "to all Elemental Resistances"] + \
                     [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
         else:
-            prios = [f"to {target_resist} Resistance"] + \
+            prios = ["to all Elemental Resistances", "to Chaos Resistance"] + \
                     [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
         mods = pick_mods(slot, base["type"], prios, ilvl, n_mods,
                          exclude_groups=used_resist_groups)
@@ -653,6 +678,7 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                     if essence_for_mod(m["id"], base["type"])), None)
         plan.append({"slot": slot, "base": base["name"],
                      "mods": [{"id": m["id"], "text": m["text"], "ilvl": m["level"]} for m in mods],
+                     "mods_raw": mods, "cost": item_cost(mods),
                      "essence": ess,
                      "hint": (f"essence {ess}" if ess else "alt/aug spam then regal")
                               + f", {n_mods} mods target"})
@@ -670,3 +696,71 @@ def make_config_xml(boss: str | None = None, enemy_level: int | None = None,
         return "<Config/>"
     return ('<Config activeConfigSet="1">\n  <ConfigSet id="1" title="%s">\n%s\n  </ConfigSet>\n</Config>'
             % (title, "\n".join(inputs)))
+
+
+# --- cost model (local, relative "chaos-equivalent" units; no scraping) ---
+
+def mod_cost_score(mod: dict) -> float:
+    """Relative cost of rolling this mod: rarer (low weight) + higher ilvl tier
+    = more expensive. Roughly chaos-equivalent units."""
+    w = sum(v for v in (mod.get("weights") or {}).values() if v > 0) or 1
+    return round((mod.get("level", 1) ** 1.2) * 100.0 / w, 2)
+
+
+def item_cost(mods: list[dict], unique: bool = False):
+    if unique:
+        return "trade"
+    return round(sum(mod_cost_score(m) for m in mods), 1)
+
+
+def build_cost(craft_plan: list[dict]) -> float:
+    total = 0.0
+    for entry in craft_plan:
+        c = entry.get("cost", item_cost(entry.get("mods_raw") or [], unique=entry.get("unique") is not None))
+        if isinstance(c, (int, float)):
+            total += c
+    return round(total, 1)
+
+
+BUDGET_TIERS = {
+    "budget": {"ilvl": 60, "n_mods": 2, "label": "budget rares (leveling/early maps)"},
+    "mid": {"ilvl": 76, "n_mods": 3, "label": "mid rares (yellow maps)"},
+    "endgame": {"ilvl": 86, "n_mods": 4, "label": "endgame crafted"},
+}
+
+
+def crafted_gear_variant(active_tags, level, unique=None, element=None, tier="endgame"):
+    """One budget variant of the crafted gear. Returns (gear, plan, cost)."""
+    t = BUDGET_TIERS[tier]
+    gear, plan = crafted_gear(active_tags, level, unique=unique, element=element,
+                              n_mods=t["n_mods"], ilvl=t["ilvl"])
+    cost = build_cost(plan)
+    return gear, plan, cost
+
+
+def leveling_uniques(element: str | None = None, kind: str | None = None,
+                     n: int = 5, max_mods: int = 4) -> list[dict]:
+    """Cheap-ish uniques that help while leveling: mods matching the element/kind,
+    few mods (common drops). Each gets a rough cost hint."""
+    d = load_data()
+    out = []
+    kws = []
+    if element:
+        kws.append(element.capitalize())
+    if kind:
+        kws.append(kind.capitalize())
+    for u in d["uniques"]:
+        if len(u["mods"]) > max_mods:
+            continue
+        text = " ".join(u["mods"])
+        if kws and not any(kw.lower() in text.lower() for kw in kws):
+            continue
+        if not kws and "to maximum Life" not in text and "Resistance" not in text:
+            continue
+        out.append({"name": u["name"], "slot": u["slot"],
+                    "why": next((m for m in u["mods"]
+                                 if any(kw.lower() in m.lower() for kw in kws)), u["mods"][0] if u["mods"] else ""),
+                    "est_cost": "low (common drop)" if len(u["mods"]) <= 3 else "check trade"})
+        if len(out) >= n:
+            break
+    return out

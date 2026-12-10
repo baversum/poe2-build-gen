@@ -171,8 +171,33 @@ IMPORTANT gotchas solved on 2026-12-10:
 - classes.json gotcha: ascendancies list contains a `{"name": "None"}` entry
   with no internalId — skip it (use .get("internalId")).
 
-M4 remaining: EV/cost per mod from weights, omens/desecrated sources, trade
-price hints. All milestones M0-M4 now have working PoCs.
+## Budget variants, cost model, leveling uniques (2026-12-10, later)
+
+- **CRITICAL FIX**: the tree graph is `linkedId`, NOT `connections` (connections
+  reaches <10% of the tree from a class start). pobgen.node_links() uses
+  linkedId everywhere (bfs_allocate, hill-climb, connectivity checks).
+- Cost model (local, relative units, no scraping per SPEC): mod_cost_score =
+  ilvl^1.2 * 100 / sum(weights); item = sum(mods); unique = "trade". build_cost()
+  totals a craft_plan. `BUDGET_TIERS` = budget (ilvl 60, 2 mods) / mid (76, 3) /
+  endgame (86, 4). `crafted_gear_variant()` per tier.
+- build_finder `--variants budget,mid`: evaluates each tier and embeds all of
+  them as <ItemSet>s in ONE PoB code (activeItemSet = endgame). Proposal gets
+  `variants: [{name, label, cost, stats}]` — builds are categorizable by cost.
+  Verified: Witch Fireball budget DPS 1908 (cost 66k) / mid 3360 (172k) /
+  endgame 4220 (200k).
+- Leveling: proposal includes `leveling_uniques_optional` (uniques matching the
+  element, with est_cost "low (common drop)" / "check trade"). In `--mode
+  unique`, the build-defining unique is in `required` at the top of the
+  proposal ("required from the start") so the player chooses knowingly.
+- Resists: tree res nodes are targeted per element (res_nodes, strict
+  "+X% to ... Resistance" match to exclude minion/totem variants), gear rotates
+  resists per slot + all-elem on jewellery. Witch Fireball now: 31/11/11/33.
+  Capping 75 effective (135 raw vs -60 penalty) still needs dedicated res
+  pathing or charm/flask slots (charms don't parse from plain text mods).
+- Endgame points budget now includes ~30 quest points (level-1+30).
+
+M4 remaining: EV/cost calibration vs real prices, omens/desecrated craft sources.
+All milestones M0-M4 have working PoCs.
 
 ## Conventions
 

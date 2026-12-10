@@ -158,6 +158,7 @@ local keepTypes = {
   Bow = true, Claw = true, Dagger = true, Crossbow = true, Spear = true, Flail = true,
   ["Body Armour"] = true, Helmet = true, Gloves = true, Boots = true, Belt = true,
   Ring = true, Amulet = true, Shield = true, Quiver = true, Charm = true,
+  Flask = true,
 }
 local bases = {}
 local nb = 0
@@ -268,6 +269,25 @@ for id, e in pairs(data.essences or {}) do
 end
 table.sort(essences, function(a, b) return (a.name or "") < (b.name or "") end)
 writeJson("essences.json", { count = ne, essences = essences })
+
+-- FLASK MODS (data.itemMods.Flask)
+local fmods = {}
+local nf = 0
+for id, m in pairs(data.itemMods.Flask or {}) do
+  local text = m[1]
+  if type(text) == "string" and #text > 0 then
+    local weights = {}
+    if type(m.weightKey) == "table" and type(m.weightVal) == "table" then
+      for i, k in ipairs(m.weightKey) do weights[k] = m.weightVal[i] or 0 end
+    end
+    fmods[#fmods + 1] = { id = id, type = m.type, text = text,
+                          level = m.level or 0, group = m.group,
+                          tags = ser(m.modTags, 1), weights = weights }
+    nf = nf + 1
+  end
+end
+table.sort(fmods, function(a, b) return a.id < b.id end)
+writeJson("mods_flask.json", { count = nf, mods = fmods })
 
 print = realPrint
 print("DONE dump_data")
