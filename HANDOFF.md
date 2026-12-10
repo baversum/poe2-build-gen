@@ -229,3 +229,29 @@ All milestones M0-M4 have working PoCs.
   grindinggear/poe2-skilltree-export. Pin versions per game patch.
 - Prior art to reuse/learn from: lifan-builds/poe2brain (headless LuaJIT PoB2 at scale),
   PraedythXIV/poe2-build-converter (PoB2 decode), zhnpeng/WebPoB.
+
+## 2026-12-10 — Infernalist fix + weapon types (commit b72a423)
+
+Root causes of "no builds for Infernalist" / all attack builds DPS=0:
+1. `dump_data.lua` bases filter was exact-match on type → weapons missing from
+   bases.json (1547 after substring fix). Weapon mods were never applied.
+2. Skills declare `grantedEffect.weaponTypes` (e.g. Sunder = One/Two Hand Mace,
+   Bow Shot = Bow). PoB silently gives DPS=0 when the equipped weapon base does
+   not match. Fix: `pobgen.gem_weapon_types()` + `pick_weapon_base()`; threaded
+   through `crafted_gear` / `default_gear` / `crafted_gear_variant` /
+   `build_finder.make_gear/make_variants` (param `weapon_types`).
+3. Weapon mods use weightKey "weapon" for ALL weapon types (flat attack dmg is on
+   gloves/ring via "default"); attack builds get "Physical Damage to Attacks"
+   first in armour priorities.
+4. build_finder: global DPS>0 filter only applied if at least one proposal has
+   DPS>0 (can't empty the result set); dedupe identical proposals.
+5. serve.py: level field moved to advanced options (roadmap covers leveling,
+   budget variants cover endgame); ascend select resets to "auto" on class change;
+   ascend internalId validated against chosen class.
+
+Verified: Sunder/Witch1 crafted → Flanged Mace, TotalDPS 833. API mode=class
+Witch+Witch1 → 2 proposals DPS 611-738. API mode=skill Sunder → Monk 929 /
+Sorceress 882 / Druid 833 (was: empty before fix).
+
+Still open: resist cap 75 effective not reached from gear alone (~15-31); consider
+tree res nodes (res_nodes exists) or charm mods in crafted gear.
