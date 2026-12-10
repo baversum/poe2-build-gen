@@ -63,7 +63,31 @@ IMPORTANT gotchas solved on 2026-12-10:
   still open — likely needs simpler builds, caching by build hash, or incremental calcs.
 - CI: smoke-test.yml updated with the same fixes (arg[2] dummy, LUA_PATH ?/init.lua).
 
-Next: M2 = single-archetype generator (see SPEC.md section 5).
+## M2 status (2026-12-10): single-archetype generator WORKS (proof of concept)
+
+- `tools/dump_data.lua` — dumps game data from PoB2 headless to JSON:
+  `gems.json` (966 gems: id/name/skillId/tags/isSupport), `tree.json` (4914 nodes:
+  dn/type/stats/connections/x/y, treeVersion 0_5), `classes.json` (8 classes with
+  integerId/startNodeId/ascendancies). `setup_runtime.sh` now dumps into
+  `$RUNTIME_DIR/data` automatically.
+- `tools/pobgen.py` — builds a valid `<PathOfBuilding2>` XML from scratch
+  (class/ascendancy/level/gems/allocated nodes) + `encode_pob()` (zlib+urlsafe-b64,
+  inverse of decode_pob). Tree allocation: BFS from class start node, optionally
+  pathing to preferred notables first. Guards against "missing node" ids (nodes
+  removed from tree 0_5 but still referenced in connections).
+- `tools/pobclient.py` — persistent daemon client (one PoB2 process, many evals).
+- `tools/search_m2.py` — archetype search: class + active skill -> support combos by
+  tag matching -> XML -> daemon eval -> score -> top-N JSON with PoB codes.
+- Verified: Witch+Fireball lvl 90 -> TotalDPS=373, Life=1322 (vs Warrior+Fireball
+  DPS=135: class choice is correctly reflected by the scorer). Generated XML is
+  accepted by PoB2 and round-trips through encode/decode.
+- Known limits: no items yet (resists negative, no weapon -> attack builds weak);
+  supports at level 1 barely move DPS; tree fill is greedy BFS (no per-candidate
+  tree optimization yet — that is M3); support gem choice needs gem levels > 1.
+
+Next: M3 = full search (all classes/skills, per-candidate tree local search,
+Pareto output). Before that, M2 polish: add basic item templates per slot so
+resists/weapon DPS are realistic.
 
 ## Conventions
 

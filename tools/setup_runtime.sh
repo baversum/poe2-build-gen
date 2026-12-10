@@ -48,5 +48,16 @@ if [ ! -f "$RUNTIME_DIR/clibs/lua-utf8.so" ]; then
   rm -rf "$work"
 fi
 
+# --- game data dump (gems/tree/classes as JSON) ---
+if [ ! -f "$RUNTIME_DIR/data/tree.json" ]; then
+  echo ">> dumping game data (gems/tree/classes)"
+  HERE="$(cd "$(dirname "$0")" && pwd)"
+  mkdir -p "$RUNTIME_DIR/data"
+  ( cd "$RUNTIME_DIR/pob2/src"
+    LUA_PATH="$RUNTIME_DIR/pob2/runtime/lua/?.lua;$RUNTIME_DIR/pob2/runtime/lua/?/init.lua;;" \
+    LUA_CPATH="$RUNTIME_DIR/clibs/?.so;;" \
+    "$RUNTIME_DIR/luajit/bin/luajit" "$HERE/dump_data.lua" x "$RUNTIME_DIR/data" ) >/dev/null 2>&1
+fi
+
 echo ">> runtime ready in $RUNTIME_DIR"
 echo "   export RUNTIME_DIR=$RUNTIME_DIR"

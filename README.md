@@ -11,6 +11,8 @@ headless as a calculation engine, plus search/optimization on top.
 - Local smoke test: `bash tools/run_local.sh [pobb.in URL|code|xml]` → stats JSON
 - Headless evaluator (M1): `python3 tools/eval_build.py build.xml` → stats JSON;
   benchmark: `python3 tools/bench_daemon.py build.xml 10`
+- M2 generator: `python3 tools/search_m2.py --class Witch --skill Fireball --level 90 --top 5`
+  → top-N builds as JSON with PoB export codes (data auto-dumped to `$RUNTIME_DIR/data`)
 - CI smoke test: Actions workflow `.github/workflows/smoke-test.yml`; run outputs land on branch `results`
 
 Status: M0/M1 in progress. Public repo, personal use.
