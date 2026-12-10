@@ -104,8 +104,22 @@ IMPORTANT gotchas solved on 2026-12-10:
   base DPS 664 -> 750 with ["Uhtred's Exodus", "Dialla's Desire"], Life 1930,
   resists capped-ish (29 after difficulty penalties), PoB code emitted.
 
-Next: M3 = full search (all classes/skills, per-candidate tree local search,
-Pareto output). Gear synthesis from the real mod pool is M4.
+## M3 (2026-12-10): multi-archetype search + tree hill-climbing + Pareto — PoC works
+
+- `tools/search_m3.py` — for each (class, active skill) archetype:
+  PoB2-compatible supports filtered by measured +DPS (as M2), tree init by
+  BFS toward element/keyword notables, then hill-climbing: swap the weakest
+  allocated leaf node for the best adjacent candidate (connectivity checked by
+  BFS from class start), keep the swap if score (TotalDPS + 5*Life) improves.
+  Finally a Pareto front over (TotalDPS, Life) across archetypes, top-N with
+  PoB codes. Example: `python3 tools/search_m3.py --element fire --classes
+  Witch,Sorceress --skills Fireball,Flameblast,Firestorm,Incinerate --level 90`
+- Verified: Witch/Fireball climbs from 255 DPS (no tree) to 614 DPS with
+  optimized tree; supports add on top. Eval cost ~1.5-2 s/candidate via the
+  daemon, so a full sweep is minutes — parallel workers / caching are the
+  next lever (M1 target < 100 ms/run still open).
+
+Next: M4 = crafting & farming planner (real mod pool, EV per slot, essences/omens).
 
 ## Conventions
 
