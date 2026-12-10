@@ -35,25 +35,35 @@ def load_data(data_dir: str = DATA_DIR):
     if os.path.exists(bases_path):
         with open(bases_path) as f:
             bases = json.load(f)
+    uniques_path = os.path.join(data_dir, "uniques.json")
+    uniques = {"uniques": []}
+    if os.path.exists(uniques_path):
+        with open(uniques_path) as f:
+            uniques = json.load(f)
     nodes = {n["id"]: n for n in tree["nodes"]}
     gems_by_name = {g["name"]: g for g in gems["gems"] if g.get("name")}
+    uniques_by_name = {u["name"]: u for u in uniques["uniques"]}
     _cache.update({
         "tree": tree, "nodes": nodes, "classes": {c["name"]: c for c in classes},
         "gems": gems["gems"], "gems_by_name": gems_by_name, "bases": bases["bases"],
+        "uniques": uniques["uniques"], "uniques_by_name": uniques_by_name,
     })
     return _cache
 
 
-def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None):
+def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
+                 ordered: bool = False):
     """Allocate `points` nodes reachable from start_id. BFS order; if `prefer`
     (set of node ids, e.g. notables matching the archetype) is given, those are
     prioritized: we path to each preferred node (shortest path) before filling
-    with plain BFS nodes."""
+    with plain BFS nodes. If ordered, returns the BFS allocation order (list)."""
+    order = []
     allocated = set()
     start = nodes.get(start_id)
     if start is None:
         raise ValueError(f"start node {start_id} not in tree")
     allocated.add(start_id)
+    order.append(start_id)
 
     def path_to(target):
         """BFS shortest path start->target; returns list of node ids or None."""
@@ -84,6 +94,7 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None):
                 for n in path:
                     if len(allocated) < points:
                         allocated.add(n)
+                        order.append(n)
                     else:
                         break
 
@@ -96,10 +107,11 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None):
             if nxt in nodes and nxt not in seen:
                 seen.add(nxt)
                 allocated.add(nxt)
+                order.append(nxt)
                 q.append(nxt)
                 if len(allocated) >= points:
                     break
-    return sorted(allocated)
+    return order if ordered else sorted(allocated)
 
 
 GEM_ATTRS = ('count="1" level="{level}" quality="0" nameSpec="{name}" '
@@ -139,7 +151,24 @@ WEAPON_TAG_TO_TYPE = {
 }
 
 
-def default_gear(active_tags: set, level: int = 90) -> dict:
+def unique_item_text(unique_name: str) -> str:
+    """Item text for a unique. PoB2 stores unique mods explicitly in build XML
+    (the uniqueDB is only consulted on clipboard import), so we write the mod
+    lines ourselves; range rolls like (5-7) are handled natively by the parser."""
+    d = load_data()
+    u = d["uniques_by_name"].get(unique_name)
+    if not u:
+        raise ValueError(f"unique not found: {unique_name}")
+    mods = "\n".join(u["mods"])
+    return f"Rarity: UNIQUE\n{u['name']}\n{u['base']}\nImplicits: 0\n{mods}"
+
+
+def unique_slot(unique_name: str) -> str:
+    d = load_data()
+    return d["uniques_by_name"][unique_name]["slot"]
+
+
+def default_gear(active_tags: set, level: int = 90, unique: str | None = None) -> dict:
     """A simple 'budget leveling' item set: weapon matching the archetype plus
     armour pieces with life + resists so resists cap at 75."""
     d = load_data()
@@ -191,6 +220,9 @@ def default_gear(active_tags: set, level: int = 90) -> dict:
                      .replace("+#% to all Elemental Resistances", "+15% to all Elemental Resistances")
                      for m in mods]
         gear[slot] = make_item_text(base["name"], real_mods)
+    if unique:
+        uslot = unique_slot(unique)
+        gear[uslot] = unique_item_text(unique)
     return gear
 
 
@@ -249,6 +281,160 @@ def encode_pob(xml: str) -> str:
     """XML -> pobb.in export code (zlib + urlsafe base64, no padding)."""
     compressed = zlib.compress(xml.encode("utf-8"), 9)
     return base64.urlsafe_b64encode(compressed).decode("ascii").rstrip("=")
+
+
+# --- leveling roadmap (multi-band specs) ---
+LEVEL_BANDS = [(1, "Act 1"), (20, "Act 2"), (40, "Act 3"),
+               (60, "White maps"), (80, "Red maps"), (90, "Endgame")]
+
+
+def gem_req_level(gem: dict) -> int:
+    """Rough character-level requirement of a gem at level 1."""
+    ge = gem.get("grantedEffect") or {}
+    lv = ge.get("levels") or {}
+    first = lv[0] if isinstance(lv, list) and len(lv) > 0 else (lv.get("1") if isinstance(lv, dict) else None)
+    req = (first or {}).get("levelRequirement", 0) if isinstance(first, dict) else 0
+    req = req + (gem.get("reqInt", 0) + gem.get("reqStr", 0) + gem.get("reqDex", 0)) // 60
+    return req
+
+
+def active_skills(element: str | None = None, kind: str | None = None) -> list[dict]:
+    d = load_data()
+    st = None
+    st_path = os.path.join(DATA_DIR, "skilltypes.json")
+    if os.path.exists(st_path):
+        with open(st_path) as f:
+            st = json.load(f)
+    out = []
+    for g in d["gems"]:
+        if g.get("isSupport") or not g.get("skillId"):
+            continue
+        tags = g.get("tags") or {}
+        tags = set(tags.keys()) if isinstance(tags, dict) else set(tags)
+        if "grants_active_skill" not in tags:
+            continue
+        if element and element not in tags:
+            continue
+        if kind == "spell" and "spell" not in tags:
+            continue
+        if kind == "attack" and "attack" not in tags:
+            continue
+        out.append(g)
+    return out
+
+
+def gem_attr_req(gem: dict) -> int:
+    """Attribute requirement of a gem (rough proxy for when it becomes available)."""
+    return gem.get("reqInt", 0) + gem.get("reqStr", 0) + gem.get("reqDex", 0)
+
+
+def pick_skill_for_band(element: str, kind: str, band_level: int,
+                        pool: list[dict] | None = None, no_buffs: bool = True) -> dict:
+    """Best active skill available at this band: highest attribute requirement
+    that still fits the band. Buffs/auras are only used if nothing else fits."""
+    pool = pool if pool is not None else active_skills(element, kind)
+    if not pool:
+        pool = active_skills(element)
+    if not pool:
+        pool = active_skills()
+    if no_buffs:
+        dmg = [g for g in pool
+               if not (set(g.get("tags") or {}) & {"buff", "aura", "herald", "meta", "warcry", "curse"})]
+        if dmg:
+            pool = dmg
+    threshold = band_level * 5
+    cands = [g for g in pool if gem_attr_req(g) <= threshold]
+    if not cands:
+        cands = pool
+    cands.sort(key=gem_attr_req)
+    return cands[-1]
+
+
+def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
+                     bands: list[dict], items: dict | None = None,
+                     title: str = "roadmap") -> str:
+    """bands: list of {title, level, nodes: [ids], gems: [gem dicts]}.
+    Emits one <Spec> per band in <Tree> and one <SkillSet> per band in <Skills>;
+    Build level = last band's level, active spec/skillset = last."""
+    d = load_data()
+    cls = d["classes"][class_name]
+    class_internal = cls["integerId"]
+    ascend_class_id = 0
+    ascend_name = "None"
+    if ascend_internal_id:
+        for i, a in enumerate(cls["ascendancies"], start=1):
+            if a["internalId"] == ascend_internal_id:
+                ascend_class_id = i
+                ascend_name = a["name"]
+                break
+    n = len(bands)
+    final_level = bands[-1]["level"]
+    spec_xml = []
+    skillset_xml = []
+    for i, b in enumerate(bands, start=1):
+        nodes_str = ",".join(str(x) for x in b["nodes"])
+        spec_xml.append(
+            f'    <Spec title="{xml_escape(b["title"])} (lvl {b["level"]})" '
+            f'classInternalId="{class_internal}" ascendClassId="{ascend_class_id}" '
+            f'ascendancyInternalId="{ascend_internal_id or ""}" nodes="{nodes_str}" '
+            f'masteryEffects="" url=""/>')
+        gem_xml = "\n".join(
+            "        <Gem " + GEM_ATTRS.format(
+                level=g.get("level", min(b["level"], 20)), name=g["name"],
+                skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
+            for g in b["gems"])
+        skillset_xml.append(
+            f'    <SkillSet id="{i}" title="{xml_escape(b["title"])}">\n'
+            f'      <Skill enabled="true" mainActiveSkill="1" includeInFullDPS="true" label="">\n'
+            f'{gem_xml}\n      </Skill>\n    </SkillSet>')
+
+    items_xml = "<Items/>"
+    if items:
+        item_tags = []
+        slot_tags = []
+        for i, (slot, text) in enumerate(sorted(items.items()), start=1):
+            item_tags.append(f'  <Item id="{i}">\n{xml_escape(text)}\n  </Item>')
+            slot_tags.append(f'    <Slot name="{slot}" itemId="{i}"/>')
+        items_xml = ('<Items activeItemSet="1" useSecondWeaponSet="false">\n'
+                     + "\n".join(item_tags)
+                     + f'\n  <ItemSet id="1" title="{title}" useSecondWeaponSet="false">\n'
+                     + "\n".join(slot_tags) + "\n  </ItemSet>\n</Items>")
+
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+  <Build targetVersion="0_1" characterLevelAutoMode="false" mainSocketGroup="{n}" className="{class_name}" viewMode="IMPORT" ascendClassName="{ascend_name}" level="{final_level}"/>
+  <Tree activeSpec="{n}">
+{chr(10).join(spec_xml)}
+  </Tree>
+  <Skills activeSkillSet="{n}" defaultGemLevel="normalMaximum" defaultGemQuality="0">
+{chr(10).join(skillset_xml)}
+  </Skills>
+  {items_xml}
+  <Config/>
+</PathOfBuilding2>
+"""
+
+
+def roadmap_bands(nodes, start_id, points_total, element=None, kind=None,
+                  supports: list[dict] | None = None,
+                  bands: list | None = None, prefer: set | None = None):
+    """Build the band list: full BFS allocation order, cut at each band's point
+    budget; each band gets the best active skill available at its level."""
+    bands = bands or LEVEL_BANDS
+    order = bfs_allocate(nodes, start_id, points_total, prefer=prefer, ordered=True)
+    out = []
+    for level, title in bands:
+        pts = max(level - 1, 1)
+        band_nodes = order[:min(pts, len(order))]
+        active = pick_skill_for_band(element, kind, level)
+        gems = [{"name": active["name"], "gem_id": active["id"],
+                 "skill_id": active["skillId"], "level": min(level, 20)}]
+        for s in (supports or [])[:4]:
+            gems.append({"name": s["name"], "gem_id": s["id"],
+                         "skill_id": s["skillId"], "level": min(level, 20)})
+        out.append({"title": title, "level": level, "nodes": band_nodes, "gems": gems,
+                    "skill": active["name"]})
+    return out
 
 
 def find_gem(name: str) -> dict:

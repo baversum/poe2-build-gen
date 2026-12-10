@@ -139,7 +139,8 @@ local classes = {}
 for _, c in pairs(tree.classes or {}) do
   local asc = {}
   for _, a in pairs(c.ascendancies or {}) do
-    asc[#asc + 1] = { name = a.name, internalId = a.id or a.ascendancyId }
+    asc[#asc + 1] = { name = a.name, internalId = a.internalId or a.id,
+                      startNodeId = a.startNodeId }
   end
   classes[#classes + 1] = {
     name = c.name,
@@ -182,6 +183,55 @@ for name, id in pairs(SkillType or {}) do
   skilltypes[tostring(id)] = name
 end
 writeJson("skilltypes.json", skilltypes)
+
+-- UNIQUES: data.uniques[slotType] = array of raw text blocks
+-- block format: name\nbase\nVariant:...\nImplicits: N\nmod lines ({tags:x}/{variant:y} prefixes)
+local slotMap = {
+  amulet = "Amulet", belt = "Belt", body = "Body Armour", boots = "Boots",
+  gloves = "Gloves", helmet = "Helmet", ring = "Ring", shield = "Weapon 2",
+  quiver = "Weapon 2", flask = "Flask 1", charm = "Charm 1",
+}
+local weaponTypes = {
+  axe = true, sword = true, mace = true, bow = true, claw = true, dagger = true,
+  crossbow = true, spear = true, flail = true, staff = true, wand = true,
+  sceptre = true, fishing = true, focus = true, traptool = true, talisman = true,
+}
+local function cleanModLine(line)
+  -- drop old-variant lines: {variant:1} / {variant:2} / {variant:1,2} (keep Current = 3)
+  local variant = line:match("{variant:([^}]*)}")
+  if variant and not variant:find("3") then return nil end
+  line = line:gsub("{tags:[^}]*}%s*", "")
+  line = line:gsub("{variant:[^}]*}%s*", "")
+  line = line:gsub("{range:[^}]*}%s*", "")
+  return (line:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+local uniques = {}
+local nu = 0
+for slotType, blocks in pairs(data.uniques or {}) do
+  local slot = slotMap[slotType] or (weaponTypes[slotType] and "Weapon 1") or nil
+  if slot then
+    for _, block in ipairs(blocks) do
+      local lines = {}
+      for line in (block .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+      local name = lines[1]
+      local base = lines[2]
+      if name and base and not base:find("^[A-Z][a-z]+:") then
+        local mods = {}
+        for i = 3, #lines do
+          local l = cleanModLine(lines[i])
+          if l and #l > 0 and not l:find("^Variant:") and not l:find("^Implicits:") then
+            mods[#mods + 1] = l
+          end
+        end
+        uniques[#uniques + 1] = { name = name, base = base, slot = slot,
+                                   slotType = slotType, mods = mods }
+        nu = nu + 1
+      end
+    end
+  end
+end
+table.sort(uniques, function(a, b) return a.name < b.name end)
+writeJson("uniques.json", { count = nu, uniques = uniques })
 
 print = realPrint
 print("DONE dump_data")

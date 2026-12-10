@@ -119,7 +119,32 @@ IMPORTANT gotchas solved on 2026-12-10:
   daemon, so a full sweep is minutes — parallel workers / caching are the
   next lever (M1 target < 100 ms/run still open).
 
+## build_finder (2026-12-10): 3 search modes + leveling roadmaps + uniques
+
+`tools/build_finder.py` — the user-facing tool:
+- `--mode class --class Witch --element fire` → best builds for a class
+- `--mode skill --skill Fireball [--classes ...] [--with-ascend]` → classes /
+  ascendancies that make this skill viable (verified: Monk/Fireball DPS=2236
+  beats Witch 750 — class synergy is detected)
+- `--mode unique --unique Blackflame` → builds built around the unique (mod text
+  → element/kind hints via regex; unique equipped in its slot)
+- Every proposal: class, ascendancy, skill, supports (measured +DPS),
+  key stats, a **leveling roadmap** (skill + tree points per level band:
+  Act 1 / Act 2 / Act 3 / white / red maps / endgame) and ONE PoB code that
+  embeds all roadmap specs (`make_roadmap_xml`: N <Spec> + N <SkillSet>).
+- Uniques: `dump_data.lua` dumps `uniques.json` (423 uniques, current-variant
+  mods only, slot mapped). IMPORTANT: PoB2 stores unique mods explicitly in
+  build XML — `unique_item_text()` writes them into the item text (verified:
+  Astramentis gives +6 all attributes). Rarity line + name + base + mods.
+- `pobgen.roadmap_bands()` / `pick_skill_for_band()`: per-band skill choice by
+  attribute requirement (band_level*5), buffs only as fallback.
+- `pobgen.bfs_allocate(..., ordered=True)` returns BFS allocation order so bands
+  are prefixes of the final tree. `alloc_with_ascendancy()` allocates asc nodes
+  from the ascendancy startNodeId first.
+
 Next: M4 = crafting & farming planner (real mod pool, EV per slot, essences/omens).
+Also open: parallel daemon workers for large sweeps; tree hill-climb inside
+build_finder (currently BFS+notables only, climb is in search_m3).
 
 ## Conventions
 

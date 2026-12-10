@@ -13,6 +13,9 @@ headless as a calculation engine, plus search/optimization on top.
   benchmark: `python3 tools/bench_daemon.py build.xml 10`
 - M2 generator: `python3 tools/search_m2.py --class Witch --skill Fireball --level 90 --top 5`
   → top-N builds as JSON with PoB export codes (data auto-dumped to `$RUNTIME_DIR/data`)
+- Build finder (user-facing): `python3 tools/build_finder.py --mode class --class Witch --element fire`
+  or `--mode skill --skill Fireball` or `--mode unique --unique Blackflame`
+  → proposals with stats, leveling roadmap (skill/tree per level band) and one PoB code each
 - CI smoke test: Actions workflow `.github/workflows/smoke-test.yml`; run outputs land on branch `results`
 
 Status: M0/M1 in progress. Public repo, personal use.
