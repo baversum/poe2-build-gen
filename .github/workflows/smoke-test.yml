@@ -36,10 +36,11 @@ jobs:
       - name: Run PoB2 headless on the build (never fail the job)
         run: |
           cd /tmp/pob2/src
-          export LUA_PATH="/tmp/pob2/runtime/lua/?.lua;;"
-          luajit -e "require 'xml'; require 'dkjson'; print('lua deps OK')"
+          export LUA_PATH="/tmp/pob2/runtime/lua/?.lua;/tmp/pob2/runtime/lua/?/init.lua;;"
+          luajit -e "require 'xml'; require 'dkjson'; require 'sha1'; require 'lua-utf8'; print('lua deps OK')"
           set +e
-          luajit "$GITHUB_WORKSPACE/tools/headless_eval.lua" /tmp/build.xml > /tmp/pob-output.txt 2>&1
+          # arg[1] is consumed by PoB2 Main.lua as a possible import link -> dummy "x", path in arg[2]
+          luajit "$GITHUB_WORKSPACE/tools/headless_eval.lua" x /tmp/build.xml > /tmp/pob-output.txt 2>&1
           echo "exit_code=$?" | tee /tmp/pob-exit.txt
           set -e
           echo "--- pob output (head) ---"

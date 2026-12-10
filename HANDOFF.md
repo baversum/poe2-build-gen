@@ -19,18 +19,25 @@ The "reader/companion" use case is out of scope (poe.ninja + published PoB codes
 - `.github/workflows/smoke-test.yml` — CI smoke test (see status below)
 - branch `results` — CI pushes run outputs here (pob-output.txt, pob-exit.txt, build.xml)
 
-## Quick local run (Linux, e.g. the owner's server)
+## Quick local run (Linux, e.g. the owner's server) — 2026-12-10 update: WORKS
 
 ```bash
 git clone https://github.com/baversum/poe2-build-gen.git && cd poe2-build-gen
-bash tools/run_local.sh            # evaluates https://pobb.in/Xii_bN-QbdZn by default
+bash tools/setup_runtime.sh        # one time: PoB2 dev + pinned LuaJIT + lua-utf8 -> /tmp/poe2-build-gen-runtime
+bash tools/run_local.sh            # evaluates https://pobb.in/Xii_bN-QbdZn by default, prints stats JSON
+python3 tools/eval_build.py /tmp/build.xml --key=TotalDPS,Life
+python3 tools/bench_daemon.py /tmp/build.xml 10   # benchmark daemon mode
 ```
 
-Requires: git, curl, python3, luajit. IMPORTANT: the PoB2 dev branch uses syntax
-(`+=`) that Ubuntu's apt luajit (2.1.0-beta3) cannot parse (Main.lua:340 '=' expected near '+').
-Use instead either:
-- the official PoB2 test container: `docker run --rm -v $(pwd):/work ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest ...`
-- or a LuaJIT built from PoB2's pinned commit (see PathOfBuilding-PoE2 Dockerfile)
+Requires: git, curl, python3, gcc/make (for setup only). No docker, no apt luajit.
+
+IMPORTANT gotchas solved on 2026-12-10:
+- apt luajit (2.1.0-beta3) cannot parse PoB2 dev (`+=`); `setup_runtime.sh` builds
+  LuaJIT from the commit pinned in PoB2's Dockerfile (`2460b3f...`, LuaJIT 2.1.1784580905).
+- `lua-utf8` (luautf8) is the only C module needed; compiled to `clibs/lua-utf8.so`.
+- LUA_PATH must include `runtime/lua/?/init.lua` (sha1 is a pure-lua subdir module).
+- PoB2's Main.lua consumes `arg[1]` as a possible import link (sets it to nil):
+  always pass a dummy first arg, XML path in `arg[2]` (or env `POB_BUILD_XML`).
 
 ## CI status (2026-12-09, runs #1-#10 on branch main)
 
@@ -42,12 +49,21 @@ Use instead either:
 - TODO next: make the results push reliable (or drop it and read artifacts), then verify
   pob-output.txt from the container run actually contains stats (run #8 artifact).
 
-## Current goal (M1)
+## M1 status (2026-12-10): headless evaluator WORKS locally
 
-Headless evaluator: PoB2 XML in -> stats JSON out, benchmarked (< 100 ms/run target).
-`tools/headless_eval.lua` already dumps `build.output` and `build.calcsTab.mainOutput`
-as key=value lines; wrap it to emit JSON. Then M2 = single-archetype generator
-(see SPEC.md section 5).
+- `tools/headless_eval.lua` now emits one JSON line (dkjson) of `build.calcsTab.mainOutput`
+  numbers + `build.output`, plus `__eval_cpu_s`. Modes: one-shot (XML path in arg[2] /
+  `POB_BUILD_XML`) and `--daemon` (length-prefixed XML blocks on stdin -> JSON lines,
+  one PoB2 startup for many evals).
+- `tools/eval_build.py` — M1 interface: pobb.in URL / .code / .xml in -> stats JSON out.
+- `tools/bench_daemon.py` — benchmark of daemon mode.
+- Verified on pobb.in/Xii_bN-QbdZn (Druid Oracle lvl 99): 819 stat keys, TotalDPS=2.13e6,
+  Life=1494, resists 75/75/75/73. One-shot wall ~5 s (startup ~3 s + eval ~2 s CPU);
+  daemon mode ~1.5-1.9 s CPU per eval on this lvl-99 build. The < 100 ms/run target is
+  still open — likely needs simpler builds, caching by build hash, or incremental calcs.
+- CI: smoke-test.yml updated with the same fixes (arg[2] dummy, LUA_PATH ?/init.lua).
+
+Next: M2 = single-archetype generator (see SPEC.md section 5).
 
 ## Conventions
 

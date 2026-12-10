@@ -6,7 +6,11 @@ headless as a calculation engine, plus search/optimization on top.
 
 - Spec: [SPEC.md](SPEC.md) (source of truth, co-designed)
 - Resuming work (Vibe CLI / any agent): [HANDOFF.md](HANDOFF.md)
-- Local smoke test: `bash tools/run_local.sh`
+- Local setup (one time): `bash tools/setup_runtime.sh` — builds PoB2 dev checkout +
+  pinned LuaJIT + lua-utf8 into `$RUNTIME_DIR` (default `/tmp/poe2-build-gen-runtime`)
+- Local smoke test: `bash tools/run_local.sh [pobb.in URL|code|xml]` → stats JSON
+- Headless evaluator (M1): `python3 tools/eval_build.py build.xml` → stats JSON;
+  benchmark: `python3 tools/bench_daemon.py build.xml 10`
 - CI smoke test: Actions workflow `.github/workflows/smoke-test.yml`; run outputs land on branch `results`
 
 Status: M0/M1 in progress. Public repo, personal use.
