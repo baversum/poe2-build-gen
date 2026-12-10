@@ -21,9 +21,10 @@ import json
 import os
 import re
 import sys
+from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pobclient import PobDaemon  # noqa: E402
+from pobclient import PobDaemon, PobPool  # noqa: E402
 import pobgen  # noqa: E402
 
 # unique mod text -> (element, kind) hints
@@ -65,6 +66,68 @@ def notables_for(nodes, keywords, max_n=6):
     return {nid for _, nid in scored[:max_n]}
 
 
+def node_value(node, keywords) -> float:
+    text = (str(node.get("dn") or "") + " " + " ".join(node.get("stats") or [])).lower()
+    v = sum(2.0 for kw in keywords if kw.lower() in text)
+    if node.get("isNotable"):
+        v *= 3
+    elif node.get("isKeystone"):
+        v *= 4
+    return v
+
+
+def connected_after_removal(nodes, allocated, start_id, victim) -> bool:
+    rest = allocated - {victim}
+    if start_id == victim:
+        return False
+    seen = {start_id}
+    q = deque([start_id])
+    while q:
+        cur = q.popleft()
+        for nxt in nodes[cur].get("connections", []):
+            if nxt in rest and nxt not in seen:
+                seen.add(nxt)
+                q.append(nxt)
+    return len(seen) == len(rest)
+
+
+def hill_climb_pool(pool, make_xml, nodes, start_id, allocated, keywords, iters,
+                    score_fn, top_cands=5):
+    """Tree hill-climbing with parallel candidate evaluation.
+    Each iteration: swap the weakest removable leaf for the best adjacent
+    candidate; candidates are evaluated in parallel, best improving swap wins."""
+    allocated = set(allocated)
+    stats = pool.eval_xml(make_xml(sorted(allocated)))
+    best_score = score_fn(stats)
+    for _ in range(iters):
+        removable = [n for n in allocated
+                     if n != start_id and not nodes[n].get("isNotable")
+                     and connected_after_removal(nodes, allocated, start_id, n)]
+        if not removable:
+            break
+        removable.sort(key=lambda n: node_value(nodes[n], keywords))
+        victim = removable[0]
+        addable = set()
+        for n in allocated:
+            for c in nodes[n].get("connections", []):
+                if c in nodes and c not in allocated:
+                    addable.add(c)
+        if not addable:
+            break
+        addable = sorted(addable, key=lambda n: -node_value(nodes[n], keywords))[:top_cands]
+        trials = [(allocated - {victim}) | {c} for c in addable]
+        xmls = [make_xml(sorted(t)) for t in trials]
+        results = pool.map_eval(xmls)
+        best_i = max(range(len(trials)), key=lambda i: score_fn(results[i]))
+        if score_fn(results[best_i]) > best_score:
+            best_score = score_fn(results[best_i])
+            allocated = set(trials[best_i])
+            stats = results[best_i]
+        else:
+            break
+    return sorted(allocated), stats
+
+
 def alloc_with_ascendancy(d, cls, ascend_internal_id, points):
     """Allocate ascendancy nodes first (up to 8 asc points), then main tree."""
     asc_pts = min(8, max(points // 4, 0)) if ascend_internal_id else 0
@@ -98,17 +161,21 @@ def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level):
     return pob.eval_xml(xml), xml
 
 
-def best_supports(pob, cls_name, ascend, active, allocated, gear, level, max_cands=10, top=4):
+def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
+                  max_cands=10, top=4):
     base_gem = [{"name": active["name"], "gem_id": active["id"],
                  "skill_id": active["skillId"], "level": min(level, 20)}]
     xml0 = pobgen.make_build_xml(cls_name, ascend, level, base_gem, allocated, items=gear)
-    base_dps = pob.eval_xml(xml0).get("TotalDPS", 0)
-    good = []
-    for s in pobgen.supports_for_active(active, max_supports=max_cands):
+    base_dps = pool.eval_xml(xml0).get("TotalDPS", 0)
+    cands = pobgen.supports_for_active(active, max_supports=max_cands)
+    xmls = []
+    for s in cands:
         g = base_gem + [{"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
                          "level": min(level, 20)}]
-        xml = pobgen.make_build_xml(cls_name, ascend, level, g, allocated, items=gear)
-        st = pob.eval_xml(xml)
+        xmls.append(pobgen.make_build_xml(cls_name, ascend, level, g, allocated, items=gear))
+    results = pool.map_eval(xmls) if xmls else []
+    good = []
+    for s, st in zip(cands, results):
         delta = st.get("TotalDPS", 0) - base_dps
         if delta > 0:
             good.append((delta, s))
@@ -151,6 +218,9 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--max-skills", type=int, default=5)
     ap.add_argument("--with-ascend", action="store_true", help="also try ascendancies")
+    ap.add_argument("--workers", type=int, default=4, help="parallel PoB2 daemons")
+    ap.add_argument("--iters", type=int, default=0,
+                    help="tree hill-climbing iterations per proposal (0=off)")
     ap.add_argument("--data", default=os.environ.get("POB2_DATA") or
                     os.path.join(os.environ.get("RUNTIME_DIR", "/tmp/poe2-build-gen-runtime"), "data"))
     args = ap.parse_args()
@@ -161,7 +231,23 @@ def main() -> int:
     points = max(level - 1, 1)
     proposals = []
 
-    with PobDaemon() as pob:
+    pool_cls = PobPool
+    with pool_cls(workers=args.workers) as pob:
+        def maybe_climb(cls_name, ascend, active, allocated, gear, kw):
+            """Optionally hill-climb the tree; returns (allocated, stats)."""
+            if args.iters <= 0:
+                return allocated, None
+            gems = [{"name": active["name"], "gem_id": active["id"],
+                     "skill_id": active["skillId"], "level": min(args.level, 20)}]
+            def make_xml(alloc):
+                return pobgen.make_build_xml(cls_name, ascend, args.level, gems, alloc,
+                                            items=gear)
+            score_fn = lambda st: (st.get("TotalDPS") or 0) + (st.get("Life") or 0) * 5
+            alloc2, st = hill_climb_pool(pob, make_xml, d["nodes"],
+                                         d["classes"][cls_name]["startNodeId"],
+                                         allocated, kw, args.iters, score_fn)
+            return alloc2, st
+
         if args.mode == "class":
             cls_name = args.cls or "Witch"
             cls = d["classes"][cls_name]
@@ -180,6 +266,7 @@ def main() -> int:
                 notables = notables_for(d["nodes"], kw)
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
                 gear = pobgen.default_gear(tags, level)
+                allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear, level)
                 p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,
                                   level, elem, kind)
@@ -199,6 +286,7 @@ def main() -> int:
                 notables = notables_for(d["nodes"], kw)
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
                 gear = pobgen.default_gear(tags, level)
+                allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear, level)
                 stats, _ = evaluate(pob, cls_name, None, active, supports, allocated, gear, level)
                 if stats.get("TotalDPS", 0) <= 0:
@@ -242,6 +330,8 @@ def main() -> int:
                     notables = notables_for(d["nodes"], [elem.capitalize() if elem else "Damage", "Damage"])
                     allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points,
                                                     prefer=notables)
+                    allocated, _ = maybe_climb(cls_name, None, active, allocated, gear,
+                                               [elem.capitalize() if elem else "Damage", "Damage"])
                     supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                                 level, max_cands=6, top=3)
                     p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,

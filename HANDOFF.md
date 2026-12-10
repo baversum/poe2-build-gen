@@ -142,9 +142,19 @@ IMPORTANT gotchas solved on 2026-12-10:
   are prefixes of the final tree. `alloc_with_ascendancy()` allocates asc nodes
   from the ascendancy startNodeId first.
 
+## Parallel pool + tree climb in build_finder (2026-12-10)
+
+- `pobclient.PobPool(workers=N)`: N persistent PoB2 daemons (one per thread),
+  `map_eval()` dispatches evals in parallel. ~400 MB RAM per daemon. Measured:
+  2-skill run with 4 workers + 3 climb iters in 12 s wall (26 s CPU).
+- `build_finder.py --workers 4 --iters N`: hill-climbs each proposal's tree
+  (weakest-leaf swap vs best adjacent candidates, evaluated in parallel,
+  connectivity-checked). Score = TotalDPS + 5*Life. Witch/Fireball:
+  750 -> 768 DPS with 8 iters (start tree is already decent; bigger gains when
+  starting from a weaker tree, see search_m3 255 -> 1399).
+
 Next: M4 = crafting & farming planner (real mod pool, EV per slot, essences/omens).
-Also open: parallel daemon workers for large sweeps; tree hill-climb inside
-build_finder (currently BFS+notables only, climb is in search_m3).
+Also open: config options (boss/HC) in eval; ascendancy testing in all modes.
 
 ## Conventions
 
