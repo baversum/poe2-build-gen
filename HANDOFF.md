@@ -153,8 +153,26 @@ IMPORTANT gotchas solved on 2026-12-10:
   750 -> 768 DPS with 8 iters (start tree is already decent; bigger gains when
   starting from a weaker tree, see search_m3 255 -> 1399).
 
-Next: M4 = crafting & farming planner (real mod pool, EV per slot, essences/omens).
-Also open: config options (boss/HC) in eval; ascendancy testing in all modes.
+## D + M4 (2026-12-10): ascendancy auto-test, config options, real-mod crafting
+
+- build_finder `--with-ascend`: tests no-ascendancy + every ascendancy of the
+  class in ALL 3 modes (parallel via pool, alloc from ascendancy startNodeId),
+  keeps the best by score. `--boss Boss|Pinnacle|Uber` and `--enemy-level N`
+  write PoB2 `<Config><Input name="enemyIsBoss" .../>` into the build XML.
+- M4 PoC: `dump_data.lua` also dumps `mods.json` (2550 item mods: id, text,
+  ilvl, group, tags, per-slot weights) and `essences.json` (82 essences:
+  slot -> guaranteed modId). `pobgen.crafted_gear()` builds each slot from the
+  REAL mod pool (weightKey-eligible, best tier <= ilvl, priority patterns,
+  per-slot resist rotation) and returns a craft_plan: per slot, base + chosen
+  mods (id/text/ilvl) + matching essence + hint. Verified in-game: Witch
+  Fireball with crafted gear = DPS 4220, Life 2918 (vs 664 with budget rares).
+  Tuning note: resists reach ~15 effective (75 real - 60 penalty) — capping
+  needs more resist sources per element, not yet tuned.
+- classes.json gotcha: ascendancies list contains a `{"name": "None"}` entry
+  with no internalId — skip it (use .get("internalId")).
+
+M4 remaining: EV/cost per mod from weights, omens/desecrated sources, trade
+price hints. All milestones M0-M4 now have working PoCs.
 
 ## Conventions
 

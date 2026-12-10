@@ -133,7 +133,7 @@ def alloc_with_ascendancy(d, cls, ascend_internal_id, points):
     asc_pts = min(8, max(points // 4, 0)) if ascend_internal_id else 0
     allocated = []
     if ascend_internal_id:
-        asc = next((a for a in cls["ascendancies"] if a["internalId"] == ascend_internal_id), None)
+        asc = next((a for a in cls["ascendancies"] if a.get("internalId") == ascend_internal_id), None)
         if asc and asc.get("startNodeId") in d["nodes"]:
             allocated += pobgen.bfs_allocate(d["nodes"], asc["startNodeId"], asc_pts,
                                              ordered=True)
@@ -151,28 +151,31 @@ def alloc_with_ascendancy(d, cls, ascend_internal_id, points):
     return out
 
 
-def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level):
+def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, config="<Config/>"):
     gems = [{"name": active["name"], "gem_id": active["id"],
              "skill_id": active["skillId"], "level": min(level, 20)}]
     for s in supports:
         gems.append({"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
                      "level": min(level, 20)})
-    xml = pobgen.make_build_xml(cls_name, ascend, level, gems, allocated, items=gear)
+    xml = pobgen.make_build_xml(cls_name, ascend, level, gems, allocated, items=gear,
+                                config=config)
     return pob.eval_xml(xml), xml
 
 
 def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
-                  max_cands=10, top=4):
+                  max_cands=10, top=4, config="<Config/>"):
     base_gem = [{"name": active["name"], "gem_id": active["id"],
                  "skill_id": active["skillId"], "level": min(level, 20)}]
-    xml0 = pobgen.make_build_xml(cls_name, ascend, level, base_gem, allocated, items=gear)
+    xml0 = pobgen.make_build_xml(cls_name, ascend, level, base_gem, allocated, items=gear,
+                                 config=config)
     base_dps = pool.eval_xml(xml0).get("TotalDPS", 0)
     cands = pobgen.supports_for_active(active, max_supports=max_cands)
     xmls = []
     for s in cands:
         g = base_gem + [{"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
                          "level": min(level, 20)}]
-        xmls.append(pobgen.make_build_xml(cls_name, ascend, level, g, allocated, items=gear))
+        xmls.append(pobgen.make_build_xml(cls_name, ascend, level, g, allocated, items=gear,
+                                          config=config))
     results = pool.map_eval(xmls) if xmls else []
     good = []
     for s, st in zip(cands, results):
@@ -184,14 +187,15 @@ def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
 
 
 def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, level,
-                  element, kind):
-    stats, _ = evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level)
+                  element, kind, config="<Config/>", craft_plan=None):
+    stats, _ = evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level,
+                        config=config)
     bands = pobgen.roadmap_bands(pobgen.load_data()["nodes"],
                                   pobgen.load_data()["classes"][cls_name]["startNodeId"],
                                   max(level - 1, 1), element=element, kind=kind,
                                   supports=supports)
-    roadmap_xml = pobgen.make_roadmap_xml(cls_name, ascend, bands, items=gear)
-    return {
+    roadmap_xml = pobgen.make_roadmap_xml(cls_name, ascend, bands, items=gear, config=config)
+    prop = {
         "class": cls_name,
         "ascendancy": ascend,
         "skill": active["name"],
@@ -204,6 +208,36 @@ def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, leve
                      "tree_points": len(b["nodes"])} for b in bands],
         "pob_code": pobgen.encode_pob(roadmap_xml),
     }
+    if craft_plan:
+        prop["craft_plan"] = craft_plan
+    return prop
+
+
+def choose_ascendancy(pool, cls_name, active, supports, gear, level, config, d, points, kw):
+    """Try no-ascendancy + every ascendancy of the class, return the best
+    (ascend_id, allocated). Parallel across the pool."""
+    cls = d["classes"][cls_name]
+    cands = [(None, pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points,
+                                        prefer=notables_for(d["nodes"], kw)))]
+    for asc in cls["ascendancies"]:
+        if not asc.get("internalId"):
+            continue  # the "None" entry
+        alloc = alloc_with_ascendancy(d, cls, asc["internalId"], points)
+        cands.append((asc["internalId"], alloc))
+    xmls = []
+    for asc_id, alloc in cands:
+        gems = [{"name": active["name"], "gem_id": active["id"],
+                 "skill_id": active["skillId"], "level": min(level, 20)}]
+        for sp in supports:
+            gems.append({"name": sp["name"], "gem_id": sp["id"], "skill_id": sp["skillId"],
+                         "level": min(level, 20)})
+        xmls.append(pobgen.make_build_xml(cls_name, asc_id, level, gems, alloc,
+                                          items=gear, config=config))
+    results = pool.map_eval(xmls)
+    def score(st):
+        return (st.get("TotalDPS") or 0) + (st.get("Life") or 0) * 5
+    best_i = max(range(len(cands)), key=lambda i: score(results[i]))
+    return cands[best_i][0], cands[best_i][1], results[best_i]
 
 
 def main() -> int:
@@ -219,6 +253,11 @@ def main() -> int:
     ap.add_argument("--max-skills", type=int, default=5)
     ap.add_argument("--with-ascend", action="store_true", help="also try ascendancies")
     ap.add_argument("--workers", type=int, default=4, help="parallel PoB2 daemons")
+    ap.add_argument("--craft", action="store_true",
+                    help="gear from the real mod pool + craft plan (M4) instead of budget rares")
+    ap.add_argument("--boss", choices=["Boss", "Pinnacle", "Uber"], default=None,
+                    help="config: enemy is a boss of this tier")
+    ap.add_argument("--enemy-level", type=int, default=None, help="config: enemy level")
     ap.add_argument("--iters", type=int, default=0,
                     help="tree hill-climbing iterations per proposal (0=off)")
     ap.add_argument("--data", default=os.environ.get("POB2_DATA") or
@@ -233,6 +272,13 @@ def main() -> int:
 
     pool_cls = PobPool
     with pool_cls(workers=args.workers) as pob:
+        config = pobgen.make_config_xml(boss=args.boss, enemy_level=args.enemy_level)
+
+        def make_gear(tags, unique=None, elem=None):
+            if args.craft:
+                return pobgen.crafted_gear(tags, level, unique=unique, element=elem)
+            return pobgen.default_gear(tags, level, unique=unique), None
+
         def maybe_climb(cls_name, ascend, active, allocated, gear, kw):
             """Optionally hill-climb the tree; returns (allocated, stats)."""
             if args.iters <= 0:
@@ -265,11 +311,16 @@ def main() -> int:
                     kw += ["Attack Damage", "Attack Speed"]
                 notables = notables_for(d["nodes"], kw)
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear = pobgen.default_gear(tags, level)
+                gear, plan = make_gear(tags, elem=elem)
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
-                supports, _ = best_supports(pob, cls_name, None, active, allocated, gear, level)
-                p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,
-                                  level, elem, kind)
+                supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
+                                            level, config=config)
+                ascend = None
+                if args.with_ascend:
+                    ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
+                                                             gear, level, config, d, points, kw)
+                p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
+                                  level, elem, kind, config=config, craft_plan=plan)
                 proposals.append(p)
                 print(f"[{cls_name}/{active['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f} sup={p['supports']}", file=sys.stderr)
@@ -285,30 +336,23 @@ def main() -> int:
                 kw = [elem.capitalize() if elem else "Damage", "Damage"]
                 notables = notables_for(d["nodes"], kw)
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear = pobgen.default_gear(tags, level)
+                gear, plan = make_gear(tags, elem=elem)
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
-                supports, _ = best_supports(pob, cls_name, None, active, allocated, gear, level)
-                stats, _ = evaluate(pob, cls_name, None, active, supports, allocated, gear, level)
+                supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
+                                            level, config=config)
+                stats, _ = evaluate(pob, cls_name, None, active, supports, allocated, gear,
+                                    level, config=config)
                 if stats.get("TotalDPS", 0) <= 0:
                     continue
-                p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,
-                                  level, elem, kind)
+                ascend = None
+                if args.with_ascend:
+                    ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
+                                                             gear, level, config, d, points, kw)
+                p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
+                                  level, elem, kind, config=config, craft_plan=plan)
                 proposals.append(p)
                 print(f"[{cls_name}/{args.skill}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
-                if args.with_ascend:
-                    for asc in cls["ascendancies"][:2]:
-                        alloc_a = alloc_with_ascendancy(d, cls, asc["internalId"], points)
-                        supports_a, _ = best_supports(pob, cls_name, asc["internalId"], active,
-                                                       alloc_a, gear, level, max_cands=6, top=3)
-                        st, _ = evaluate(pob, cls_name, asc["internalId"], active, supports_a,
-                                         alloc_a, gear, level)
-                        if st.get("TotalDPS", 0) > stats.get("TotalDPS", 0) * 1.05:
-                            pa = make_proposal(pob, cls_name, asc["internalId"], active,
-                                               supports_a, alloc_a, gear, level, elem, kind)
-                            proposals.append(pa)
-                            print(f"  +asc {asc['internalId']}: DPS={(pa['stats'].get('TotalDPS') or 0):.0f}",
-                                  file=sys.stderr)
 
         elif args.mode == "unique":
             u, elem, kind_hint = unique_hints(args.unique)
@@ -326,16 +370,16 @@ def main() -> int:
                 for active in skills[:3]:
                     tags = set(active.get("tags", {}).keys())
                     kind = "attack" if "attack" in tags else ("spell" if "spell" in tags else None)
-                    gear = pobgen.default_gear(tags, level, unique=u["name"])
-                    notables = notables_for(d["nodes"], [elem.capitalize() if elem else "Damage", "Damage"])
+                    gear, plan = make_gear(tags, unique=u["name"], elem=elem)
+                    kw2 = [elem.capitalize() if elem else "Damage", "Damage"]
+                    notables = notables_for(d["nodes"], kw2)
                     allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points,
                                                     prefer=notables)
-                    allocated, _ = maybe_climb(cls_name, None, active, allocated, gear,
-                                               [elem.capitalize() if elem else "Damage", "Damage"])
+                    allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw2)
                     supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
-                                                level, max_cands=6, top=3)
+                                                level, max_cands=6, top=3, config=config)
                     p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,
-                                      level, elem, kind)
+                                      level, elem, kind, config=config, craft_plan=plan)
                     p["unique"] = u["name"]
                     proposals.append(p)
                     print(f"[{cls_name}/{active['name']}+{u['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "

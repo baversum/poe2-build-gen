@@ -40,6 +40,16 @@ def load_data(data_dir: str = DATA_DIR):
     if os.path.exists(uniques_path):
         with open(uniques_path) as f:
             uniques = json.load(f)
+    mods = {"mods": []}
+    mods_path = os.path.join(data_dir, "mods.json")
+    if os.path.exists(mods_path):
+        with open(mods_path) as f:
+            mods = json.load(f)
+    essences = {"essences": []}
+    ess_path = os.path.join(data_dir, "essences.json")
+    if os.path.exists(ess_path):
+        with open(ess_path) as f:
+            essences = json.load(f)
     nodes = {n["id"]: n for n in tree["nodes"]}
     gems_by_name = {g["name"]: g for g in gems["gems"] if g.get("name")}
     uniques_by_name = {u["name"]: u for u in uniques["uniques"]}
@@ -47,6 +57,7 @@ def load_data(data_dir: str = DATA_DIR):
         "tree": tree, "nodes": nodes, "classes": {c["name"]: c for c in classes},
         "gems": gems["gems"], "gems_by_name": gems_by_name, "bases": bases["bases"],
         "uniques": uniques["uniques"], "uniques_by_name": uniques_by_name,
+        "mods": mods["mods"], "essences": essences["essences"],
     })
     return _cache
 
@@ -228,7 +239,8 @@ def default_gear(active_tags: set, level: int = 90, unique: str | None = None) -
 
 def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
                    gems: list[dict], allocated_nodes: list[int],
-                   title: str = "M2", items: dict | None = None) -> str:
+                   title: str = "M2", items: dict | None = None,
+                   config: str = "<Config/>") -> str:
     """gems: list of dicts with keys name, gem_id, skill_id, level (active first)."""
     d = load_data()
     cls = d["classes"][class_name]
@@ -237,7 +249,7 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
     ascend_name = "None"
     if ascend_internal_id:
         for i, a in enumerate(cls["ascendancies"], start=1):
-            if a["internalId"] == ascend_internal_id:
+            if a.get("internalId") == ascend_internal_id:
                 ascend_class_id = i
                 ascend_name = a["name"]
                 break
@@ -272,7 +284,7 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
     </SkillSet>
   </Skills>
   {items_xml}
-  <Config/>
+  {config}
 </PathOfBuilding2>
 """
 
@@ -352,7 +364,7 @@ def pick_skill_for_band(element: str, kind: str, band_level: int,
 
 def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
                      bands: list[dict], items: dict | None = None,
-                     title: str = "roadmap") -> str:
+                     title: str = "roadmap", config: str = "<Config/>") -> str:
     """bands: list of {title, level, nodes: [ids], gems: [gem dicts]}.
     Emits one <Spec> per band in <Tree> and one <SkillSet> per band in <Skills>;
     Build level = last band's level, active spec/skillset = last."""
@@ -363,7 +375,7 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
     ascend_name = "None"
     if ascend_internal_id:
         for i, a in enumerate(cls["ascendancies"], start=1):
-            if a["internalId"] == ascend_internal_id:
+            if a.get("internalId") == ascend_internal_id:
                 ascend_class_id = i
                 ascend_name = a["name"]
                 break
@@ -410,7 +422,7 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
 {chr(10).join(skillset_xml)}
   </Skills>
   {items_xml}
-  <Config/>
+  {config}
 </PathOfBuilding2>
 """
 
@@ -495,3 +507,166 @@ if __name__ == "__main__":
     xml = make_build_xml(cls_name, None, 20, gems, nodes)
     print(xml)
     print("POB CODE:", encode_pob(xml)[:80], "...")
+
+
+# --- M4: crafting from the real mod pool ---
+
+SLOT_WKEYS = {
+    "Ring 1": ["ring"], "Ring 2": ["ring"], "Amulet": ["amulet"], "Belt": ["belt"],
+    "Helmet": ["helmet", "armour"], "Body Armour": ["body_armour", "armour"],
+    "Gloves": ["gloves", "armour"], "Boots": ["boots", "armour"],
+    "Weapon 1": ["default"],  # weapon-type wkey added dynamically from base type
+}
+
+# priority text patterns per gear role; first match wins per mod group
+GEAR_PRIORITIES = {
+    "weapon_spell": ["Spell Damage", "to Level of all", "Mana", "Critical"],
+    "weapon_attack": ["Physical Damage", "Attack Speed", "Critical", "Accuracy"],
+    "armour": ["maximum Life", "to Fire Resistance", "to Cold Resistance",
+               "to Lightning Resistance", "to Chaos Resistance",
+               "to all Elemental Resistances", "to all Attributes", "maximum Mana",
+               "Armour", "Energy Shield", "Evasion", "Movement Speed"],
+}
+
+
+def _mod_eligible(mod, wkeys) -> bool:
+    w = mod.get("weights") or {}
+    return any(w.get(k, 0) > 0 for k in wkeys) or w.get("default", 0) > 0
+
+
+def pick_mods(slot: str, base_type: str, priorities: list, ilvl: int = 86,
+              n: int = 3, exclude_groups: set | None = None) -> list[dict]:
+    """Pick up to n real mods for a slot: eligible by weightKey, matching a
+    priority pattern, best tier (highest ilvl) per group."""
+    d = load_data()
+    wkeys = list(SLOT_WKEYS.get(slot, ["default"])) + [base_type.lower().replace(" ", "_")]
+    exclude_groups = exclude_groups or set()
+    by_group = {}
+    for m in d["mods"]:
+        if m.get("level", 0) > ilvl or m.get("group") in exclude_groups:
+            continue
+        if not _mod_eligible(m, wkeys):
+            continue
+        text = m["text"]
+        if not any(p.lower() in text.lower() for p in priorities):
+            continue
+        g = m.get("group") or m["id"]
+        cur = by_group.get(g)
+        if cur is None or m["level"] > cur["level"]:
+            by_group[g] = m
+    # order by priority pattern index
+    def prio(m):
+        t = m["text"].lower()
+        for i, p in enumerate(priorities):
+            if p.lower() in t:
+                return i
+        return 99
+    chosen = sorted(by_group.values(), key=prio)[:n]
+    return chosen
+
+
+def essence_for_mod(mod_id: str, slot_type: str) -> str | None:
+    """Find an essence that guarantees mod_id on slot_type."""
+    d = load_data()
+    for e in d["essences"]:
+        mods = e.get("mods") or {}
+        for st, mid in mods.items():
+            if mid == mod_id and (st == slot_type or st in ("Body Armour",) and slot_type == "Body Armour"):
+                return e["name"]
+            if mid == mod_id and st == slot_type:
+                return e["name"]
+    # fallback: any slot
+    for e in d["essences"]:
+        if mod_id in (e.get("mods") or {}).values():
+            return e["name"]
+    return None
+
+
+def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
+                 element: str | None = None, n_mods: int = 3):
+    """Gear built from real pool mods. Returns (gear dict slot->item text,
+    craft_plan list)."""
+    d = load_data()
+    bases = d["bases"]
+    ilvl = min(level + 2, 86)
+    kind = "attack" if "attack" in active_tags else "spell"
+    gear = {}
+    plan = []
+    elem_cap = element.capitalize() if element else None
+
+    def weapon_priorities():
+        if kind == "attack":
+            p = list(GEAR_PRIORITIES["weapon_attack"])
+            if elem_cap:
+                p = [f"{elem_cap} Damage"] + p
+            return p
+        p = list(GEAR_PRIORITIES["weapon_spell"])
+        if elem_cap:
+            p = [f"Level of all {elem_cap}", f"{elem_cap}"] + p
+        return p
+
+    # weapon
+    if "spell" in active_tags:
+        base = pick_base(bases, "Staff", min(level, 68),
+                         elem_hint=elem_cap) or pick_base(bases, "Wand", min(level, 68))
+    elif "attack" in active_tags:
+        wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
+        base = pick_base(bases, wtype, min(level, 68))
+    else:
+        base = pick_base(bases, "Staff", min(level, 68))
+    if base:
+        mods = pick_mods("Weapon 1", base["type"], weapon_priorities(), ilvl, n_mods)
+        gear["Weapon 1"] = make_item_text(base["name"], [m["text"] for m in mods])
+        plan.append({"slot": "Weapon 1", "base": base["name"],
+                     "mods": [{"id": m["id"], "text": m["text"], "ilvl": m["level"]} for m in mods],
+                     "essence": next((essence_for_mod(m["id"], base["type"]) for m in mods
+                                      if essence_for_mod(m["id"], base["type"])), None)})
+
+    resist_cycle = ["Fire", "Cold", "Lightning", "Chaos"]
+    used_resist_groups = set()
+    for i, (slot, tsubstr) in enumerate([("Helmet", "Helmet"), ("Body Armour", "Body Armour"),
+                                          ("Gloves", "Gloves"), ("Boots", "Boots"), ("Belt", "Belt"),
+                                          ("Amulet", "Amulet"), ("Ring 1", "Ring"), ("Ring 2", "Ring")]):
+        if unique and unique_slot(unique) == slot:
+            gear[slot] = unique_item_text(unique)
+            plan.append({"slot": slot, "base": "UNIQUE", "unique": unique, "mods": []})
+            continue
+        base = pick_base(bases, tsubstr, min(level, 68))
+        if not base:
+            continue
+        # rotate the target resist per slot so all four get covered; later slots
+        # prefer "all Elemental Resistances" to reach the 75 cap through the -60 penalty
+        target_resist = resist_cycle[i % len(resist_cycle)]
+        if i >= 3:
+            prios = ["to all Elemental Resistances", f"to {target_resist} Resistance"] + \
+                    [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
+        else:
+            prios = [f"to {target_resist} Resistance"] + \
+                    [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
+        mods = pick_mods(slot, base["type"], prios, ilvl, n_mods,
+                         exclude_groups=used_resist_groups)
+        for m in mods:
+            if "esistance" in m["text"]:
+                used_resist_groups.add(m.get("group") or m["id"])
+        gear[slot] = make_item_text(base["name"], [m["text"] for m in mods])
+        ess = next((essence_for_mod(m["id"], base["type"]) for m in mods
+                    if essence_for_mod(m["id"], base["type"])), None)
+        plan.append({"slot": slot, "base": base["name"],
+                     "mods": [{"id": m["id"], "text": m["text"], "ilvl": m["level"]} for m in mods],
+                     "essence": ess,
+                     "hint": (f"essence {ess}" if ess else "alt/aug spam then regal")
+                              + f", {n_mods} mods target"})
+    return gear, plan
+
+
+def make_config_xml(boss: str | None = None, enemy_level: int | None = None,
+                    title: str = "config") -> str:
+    inputs = []
+    if boss:
+        inputs.append(f'    <Input name="enemyIsBoss" value="{boss}"/>')
+    if enemy_level:
+        inputs.append(f'    <Input name="enemyLevel" value="{enemy_level}"/>')
+    if not inputs:
+        return "<Config/>"
+    return ('<Config activeConfigSet="1">\n  <ConfigSet id="1" title="%s">\n%s\n  </ConfigSet>\n</Config>'
+            % (title, "\n".join(inputs)))

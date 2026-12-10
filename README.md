@@ -16,6 +16,9 @@ headless as a calculation engine, plus search/optimization on top.
 - Build finder (user-facing): `python3 tools/build_finder.py --mode class --class Witch --element fire`
   or `--mode skill --skill Fireball` or `--mode unique --unique Blackflame`
   → proposals with stats, leveling roadmap (skill/tree per level band) and one PoB code each
+  Options: `--craft` (gear from the real mod pool + craft plan per slot), `--boss Pinnacle`,
+  `--enemy-level 83`, `--with-ascend` (test all ascendancies), `--workers 4 --iters 5` (parallel
+  eval + tree hill-climbing)
 - CI smoke test: Actions workflow `.github/workflows/smoke-test.yml`; run outputs land on branch `results`
 
 Status: M0/M1 in progress. Public repo, personal use.

@@ -233,5 +233,41 @@ end
 table.sort(uniques, function(a, b) return a.name < b.name end)
 writeJson("uniques.json", { count = nu, uniques = uniques })
 
+-- ITEM MOD POOL (data.itemMods.Item): id -> {type, affix, text, level(ilvl), group, tags, weights}
+local mods = {}
+local nm = 0
+for id, m in pairs(data.itemMods.Item or {}) do
+  local text = m[1]
+  if type(text) == "string" and #text > 0 and (m.level or 0) <= 86 then
+    local weights = {}
+    if type(m.weightKey) == "table" and type(m.weightVal) == "table" then
+      for i, k in ipairs(m.weightKey) do
+        weights[k] = m.weightVal[i] or 0
+      end
+    end
+    mods[#mods + 1] = {
+      id = id, type = m.type, affix = m.affix, text = text,
+      level = m.level or 0, group = m.group, tags = ser(m.modTags, 1),
+      weights = weights,
+    }
+    nm = nm + 1
+  end
+end
+table.sort(mods, function(a, b) return a.id < b.id end)
+writeJson("mods.json", { count = nm, mods = mods })
+
+-- ESSENCES: id -> {name, type, tierLevel, mods = {slotType -> modId}}
+local essences = {}
+local ne = 0
+for id, e in pairs(data.essences or {}) do
+  essences[#essences + 1] = {
+    id = id, name = e.name, type = e.type, tierLevel = e.tierLevel,
+    mods = ser(e.mods, 1),
+  }
+  ne = ne + 1
+end
+table.sort(essences, function(a, b) return (a.name or "") < (b.name or "") end)
+writeJson("essences.json", { count = ne, essences = essences })
+
 print = realPrint
 print("DONE dump_data")
