@@ -354,7 +354,7 @@ def default_gear(active_tags: set, level: int = 90, unique: str | None = None,
 def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
                    gems: list[dict], allocated_nodes: list[int],
                    title: str = "M2", items: dict | None = None,
-                   config: str = "<Config/>") -> str:
+                   config: str = "<Config/>", extra_groups: list | None = None) -> str:
     """gems: list of dicts with keys name, gem_id, skill_id, level (active first)."""
     d = load_data()
     cls = d["classes"][class_name]
@@ -373,6 +373,15 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
             level=g.get("level", 20), quality=g.get("quality", 20), name=g["name"],
             skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
         for g in gems)
+    extra_xml = ""
+    for gi, grp in enumerate(extra_groups or [], start=2):
+        gx = "\n".join(
+            "      <Gem " + GEM_ATTRS.format(
+                level=g.get("level", 20), quality=g.get("quality", 20), name=g["name"],
+                skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
+            for g in grp)
+        extra_xml += (f'\n      <Skill enabled="true" mainActiveSkill="1" '
+                      f'includeInFullDPS="true" label="g{gi}">\n{gx}\n      </Skill>')
     items_xml = "<Items/>"
     if items:
         item_tags = []
@@ -479,7 +488,7 @@ def pick_skill_for_band(element: str, kind: str, band_level: int,
 def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
                      bands: list[dict], items: dict | None = None,
                      title: str = "roadmap", config: str = "<Config/>",
-                     item_sets: list | None = None) -> str:
+                     item_sets: list | None = None, extra_groups: list | None = None) -> str:
     """item_sets: optional list of (variant_title, gear_dict) — emits one
     <ItemSet> per variant so a single PoB code carries all budget variants
     (activeItemSet = last one)."""
@@ -513,10 +522,20 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
                 level=g.get("level", min(b["level"], 20)), quality=g.get("quality", 20),
                 name=g["name"], skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
             for g in b["gems"])
+        extra = ""
+        if extra_groups and i == n:  # trigger groups only on the endgame skillset
+            for gi, grp in enumerate(extra_groups, start=2):
+                gx = "\n".join(
+                    "        <Gem " + GEM_ATTRS.format(
+                        level=g.get("level", min(b["level"], 20)), quality=g.get("quality", 20),
+                        name=g["name"], skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
+                    for g in grp)
+                extra += (f'\n      <Skill enabled="true" mainActiveSkill="1" '
+                          f'includeInFullDPS="true" label="g{gi}">\n{gx}\n      </Skill>')
         skillset_xml.append(
             f'    <SkillSet id="{i}" title="{xml_escape(b["title"])}">\n'
             f'      <Skill enabled="true" mainActiveSkill="1" includeInFullDPS="true" label="">\n'
-            f'{gem_xml}\n      </Skill>\n    </SkillSet>')
+            f'{gem_xml}\n      </Skill>{extra}\n    </SkillSet>')
 
     items_xml = "<Items/>"
     sets = item_sets if item_sets else ([(title, items)] if items else None)
@@ -954,12 +973,25 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
 
 
 def make_config_xml(boss: str | None = None, enemy_level: int | None = None,
-                    title: str = "config") -> str:
+                    title: str = "config", extra: dict | None = None) -> str:
+    """PoB2 config inputs use TYPED attributes: boolean=/number=/string= (not value=).
+    Charges default on: real builds assume max power/frenzy/endurance charges."""
     inputs = []
     if boss:
-        inputs.append(f'    <Input name="enemyIsBoss" value="{boss}"/>')
+        inputs.append(f'    <Input name="enemyIsBoss" string="{boss}"/>')
     if enemy_level:
-        inputs.append(f'    <Input name="enemyLevel" value="{enemy_level}"/>')
+        inputs.append(f'    <Input name="enemyLevel" number="{enemy_level}"/>')
+    extra = dict(extra or {})
+    extra.setdefault("usePowerCharges", True)
+    extra.setdefault("useFrenzyCharges", True)
+    extra.setdefault("useEnduranceCharges", True)
+    for k, v in extra.items():
+        if isinstance(v, bool):
+            inputs.append(f'    <Input name="{k}" boolean="{"true" if v else "false"}"/>')
+        elif isinstance(v, (int, float)):
+            inputs.append(f'    <Input name="{k}" number="{v}"/>')
+        else:
+            inputs.append(f'    <Input name="{k}" string="{v}"/>')
     if not inputs:
         return "<Config/>"
     return ('<Config activeConfigSet="1">\n  <ConfigSet id="1" title="%s">\n%s\n  </ConfigSet>\n</Config>'

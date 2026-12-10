@@ -315,3 +315,23 @@ budget/mid/endgame variants 3577/4572/5552 (Fireball). Report shows archetype ca
    precedence in get_archetype. Mode skill=Lightning Warp proposes Witch/Infernalist
    25.9k DPS (Sorceress/Stormweaver 32.6k #1), res 43/43/43/75, supports
    Lightning Penetration/Elemental Focus/Lightning Attunement/Esh's Prowess/Supercritical.
+
+## 2026-12-11 — config fix (typed attrs), charges, trigger groups, dps_score
+
+- **BUG**: PoB2 config `<Input>` needs typed attributes (boolean=/number=/string=),
+  not value= — ALL config inputs were silently ignored (enemy level, boss, charges).
+  make_config_xml now emits typed attrs and defaults usePower/Frenzy/EnduranceCharges=true.
+- make_build_xml / make_roadmap_xml accept `extra_groups` (trigger setups like
+  Cast on Critical + Comet) — emitted on the endgame skillset of the PoB code.
+- archetypes can define `extra_groups` (skill:Lightning Warp = CoA Fireball ignite +
+  CoC Comet). build_finder.arch_extra_groups resolves them; evaluate/make_proposal/
+  hill-climb/polish thread them through.
+- dps_score = max(TotalDPS, WithIgniteDPS, FullDPS) used for ranking + hill-climb score.
+- report shows TotalDPS / FullDPS / WithIgniteDPS / Crit and ranks by effective DPS.
+
+Measured LW Infernalist (Witch/Witch1, lvl 90, budget rares): 25.9k hit DPS
+(budget 16.5k / mid 21k / endgame 25.9k), crit 14%, res 43/43/43/75. Triggers are in
+the PoB code but PoB FullDPS does not count them at 14% crit. Reaching 200k-2M needs
+the real high-end mechanics: crit cap + CoC chains, Bringer-of-Flame ignite magnitude,
+uniques (Blackflame, Rite of Passage...), mana stacking — i.e. curated guide templates
+with uniques, next step.

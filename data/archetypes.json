@@ -63,7 +63,17 @@
     "config": {
       "enemy_level": 84,
       "boss": "None"
-    }
+    },
+    "extra_groups": [
+      [
+        "Cast on Elemental Ailment",
+        "Fireball",
+        "Immolate",
+        "Ignite III",
+        "Fan The Flames",
+        "Fire Penetration II"
+      ]
+    ]
   },
   "Blood Mage": {
     "title": "Blood Mage — Sorts à coût de vie",
@@ -833,6 +843,24 @@
     "config": {
       "enemy_level": 84,
       "boss": "None"
-    }
+    },
+    "extra_groups": [
+      [
+        "Cast on Elemental Ailment",
+        "Fireball",
+        "Immolate",
+        "Ignite III",
+        "Fan The Flames",
+        "Fire Penetration II"
+      ],
+      [
+        "Cast on Critical",
+        "Comet",
+        "Elemental Focus",
+        "Controlled Destruction",
+        "Pinpoint Critical",
+        "Cold Penetration"
+      ]
+    ]
   }
 }

@@ -173,14 +173,37 @@ def alloc_with_ascendancy(d, cls, ascend_internal_id, points, keywords=None):
     return out
 
 
-def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, config="<Config/>"):
+def arch_extra_groups(arch: dict, level: int) -> list:
+    """Resolve archetype extra_groups (list of gem-name lists) into gem dicts."""
+    out = []
+    for grp in (arch or {}).get("extra_groups") or []:
+        g = []
+        for name in grp:
+            try:
+                gem = pobgen.find_gem(name)
+            except ValueError:
+                continue
+            g.append({"name": gem["name"], "gem_id": gem["id"], "skill_id": gem["skillId"],
+                      "level": min(level, 20), "quality": 20})
+        if g:
+            out.append(g)
+    return out
+
+
+def dps_score(st) -> float:
+    """Effective DPS: best of hit / ignite / full (triggers)."""
+    return max(st.get("TotalDPS") or 0, st.get("WithIgniteDPS") or 0, st.get("FullDPS") or 0)
+
+
+def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, config="<Config/>",
+             extra_groups=None):
     gems = [{"name": active["name"], "gem_id": active["id"],
              "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
     for s in supports:
         gems.append({"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
                      "level": min(level, 20), "quality": 20})
     xml = pobgen.make_build_xml(cls_name, ascend, level, gems, allocated, items=gear,
-                                config=config)
+                                config=config, extra_groups=extra_groups)
     return pob.eval_xml(xml), xml
 
 
@@ -224,9 +247,9 @@ def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
 
 def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, level,
                   element, kind, config="<Config/>", craft_plan=None, variants=None,
-                  required=None, leveling=None, archetype=None):
+                  required=None, leveling=None, archetype=None, extra_groups=None):
     stats, _ = evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level,
-                        config=config)
+                        config=config, extra_groups=extra_groups)
     bands = pobgen.roadmap_bands(pobgen.load_data()["nodes"],
                                   pobgen.load_data()["classes"][cls_name]["startNodeId"],
                                   max(level - 1, 1), element=element, kind=kind,
@@ -246,15 +269,16 @@ def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, leve
         item_sets = [(v["name"], v["gear"]) for v in variants] + [("endgame", gear)]
         item_sets = list({t: g for t, g in item_sets}.items())  # dedupe by name keep order
     roadmap_xml = pobgen.make_roadmap_xml(cls_name, ascend, bands, items=gear, config=config,
-                                          item_sets=item_sets)
+                                          item_sets=item_sets, extra_groups=extra_groups)
     prop = {
         "class": cls_name,
         "ascendancy": ascend,
         "skill": active["name"],
         "supports": [s["name"] for s in supports],
-        "stats": {k: stats.get(k) for k in ("TotalDPS", "Life", "EnergyShield", "Mana",
+        "stats": {k: stats.get(k) for k in ("TotalDPS", "FullDPS", "WithIgniteDPS", "IgniteDPS",
+                                             "Life", "EnergyShield", "Mana",
                                              "FireResist", "ColdResist", "LightningResist",
-                                             "ChaosResist", "Speed", "Armour")},
+                                             "ChaosResist", "Speed", "Armour", "CritChance")},
         "tree_points": len(allocated),
         "allocated": sorted(int(n) for n in allocated),
         "roadmap": [{"band": b["title"], "level": b["level"], "skill": b["skill"],
@@ -390,7 +414,7 @@ def main() -> int:
             def score_fn(st):
                 res = sum(min(st.get(k) or 0, 75) for k in
                           ("FireResist", "ColdResist", "LightningResist", "ChaosResist"))
-                return (st.get("TotalDPS") or 0) + (st.get("Life") or 0) * 5 + res * 40
+                return dps_score(st) + (st.get("Life") or 0) * 5 + res * 40
             alloc2, st = hill_climb_pool(pob, make_xml, d["nodes"],
                                          d["classes"][cls_name]["startNodeId"],
                                          allocated, kw, args.iters, score_fn)
@@ -447,7 +471,7 @@ def main() -> int:
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
                                   variants=variants, leveling=leveling_opts(elem, kind),
-                                  archetype=arch)
+                                  archetype=arch, extra_groups=arch_extra_groups(arch, level))
                 proposals.append(p)
                 print(f"[{cls_name}/{active['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f} sup={p['supports']}", file=sys.stderr)
@@ -486,7 +510,8 @@ def main() -> int:
                     variants = make_variants(tags, elem=elem, supports=supports, wtypes=pobgen.gem_weapon_types(active))
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
-                                  variants=variants, leveling=leveling_opts(elem, kind))
+                                  variants=variants, leveling=leveling_opts(elem, kind),
+                                  archetype=arch, extra_groups=arch_extra_groups(arch, level))
                 proposals.append(p)
                 print(f"[{cls_name}/{args.skill}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
@@ -534,7 +559,7 @@ def main() -> int:
                     print(f"[{cls_name}/{active['name']}+{u['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                           f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
 
-        proposals.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
+        proposals.sort(key=lambda p: -dps_score(p["stats"]))
         if any((p["stats"].get("TotalDPS") or 0) > 0 for p in proposals):
             proposals = [p for p in proposals if (p["stats"].get("TotalDPS") or 0) > 0]
         seen = set()
@@ -576,13 +601,14 @@ def main() -> int:
             for s_ in supports2:
                 gems.append({"name": s_["name"], "gem_id": s_["id"], "skill_id": s_["skillId"],
                              "level": min(level, 20), "quality": 20})
+            xgroups = arch_extra_groups(arch, level)
             def make_xml(alloc):
                 return pobgen.make_build_xml(p["class"], p.get("ascendancy"), level, gems, alloc,
-                                            items=gear2, config=config)
+                                            items=gear2, config=config, extra_groups=xgroups)
             def score_fn(st):
                 res = sum(min(st.get(k) or 0, 75) for k in
                           ("FireResist", "ColdResist", "LightningResist", "ChaosResist"))
-                return (st.get("TotalDPS") or 0) + (st.get("Life") or 0) * 5 + res * 40
+                return dps_score(st) + (st.get("Life") or 0) * 5 + res * 40
             allocated2, _ = hill_climb_pool(pob, make_xml, d["nodes"], cls["startNodeId"],
                                             allocated2, kw, max(args.iters * 4, 12), score_fn)
             variants2 = None
@@ -594,7 +620,8 @@ def main() -> int:
             np = make_proposal(pob, p["class"], p.get("ascendancy"), active, supports2,
                                allocated2, gear2, level, elem, kind, config=config,
                                craft_plan=plan2, variants=variants2,
-                               leveling=leveling_opts(elem, kind), archetype=arch)
+                               leveling=leveling_opts(elem, kind), archetype=arch,
+                               extra_groups=xgroups)
             if p.get("unique"):
                 np["unique"] = p["unique"]
             if p.get("required"):
@@ -611,7 +638,7 @@ def main() -> int:
             except Exception as e:
                 print(f"[polish failed: {e}]", file=sys.stderr)
                 polished.append(p)
-        polished.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
+            polished.sort(key=lambda p: -dps_score(p["stats"]))
         out = polished
     print(json.dumps(out, indent=2))
     return 0

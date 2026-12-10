@@ -80,7 +80,9 @@ circle.alloc.asc { fill: #c07ae8; stroke: #f0d8ff; }
 """
 
 STAT_LABELS = {
-    "TotalDPS": "DPS", "Life": "Vie", "EnergyShield": "ES", "Mana": "Mana",
+    "TotalDPS": "DPS", "FullDPS": "DPS full (triggers)", "WithIgniteDPS": "DPS + ignite",
+    "IgniteDPS": "DPS ignite", "CritChance": "Crit",
+    "Life": "Vie", "EnergyShield": "ES", "Mana": "Mana",
     "FireResist": "Rés. feu", "ColdResist": "Rés. froid", "LightningResist": "Rés. foudre",
     "ChaosResist": "Rés. chaos", "Speed": "Vitesse", "Armour": "Armure",
     "BlockChance": "Block", "Evasion": "Évasion",
@@ -290,9 +292,10 @@ def render(proposals, meta=None) -> str:
         cost = min((v.get("cost") or 0) for v in p.get("variants") or [{"cost": 0}])
         tags = "".join(f'<span class="tag opt">{esc(t)}</span>' for t in tags_for(p))
         an = asc_name(p.get("class"), p.get("ascendancy")) or "—"
+        eff_dps = max(st.get("TotalDPS") or 0, st.get("FullDPS") or 0, st.get("WithIgniteDPS") or 0)
         out.append(f'<tr><td><b>{i+1}</b> <span class="tag tier">{tier}</span></td>'
                    f'<td>{esc(p.get("class"))} / {esc(p.get("skill"))}</td>'
-                   f'<td>{esc(an)}</td><td>{fmt(st.get("TotalDPS"))}</td><td>{fmt(st.get("Life"))}</td>'
+                   f'<td>{esc(an)}</td><td>{fmt(eff_dps)}</td><td>{fmt(st.get("Life"))}</td>'
                    f'<td>{esc(res)}</td><td>{fmt(cost)}</td><td>{tags}</td></tr>')
     out.append("</table>")
 
