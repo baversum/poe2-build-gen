@@ -285,7 +285,8 @@ def main() -> int:
     ap.add_argument("--level", type=int, default=90)
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--max-skills", type=int, default=5)
-    ap.add_argument("--with-ascend", action="store_true", help="also try ascendancies")
+    ap.add_argument("--with-ascend", action="store_true", help="test all ascendancies, keep best")
+    ap.add_argument("--ascend", default=None, help="force this ascendancy internalId (e.g. Witch1)")
     ap.add_argument("--workers", type=int, default=4, help="parallel PoB2 daemons")
     ap.add_argument("--craft", action="store_true",
                     help="gear from the real mod pool + craft plan (M4) instead of budget rares")
@@ -386,7 +387,10 @@ def main() -> int:
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                             level, config=config)
                 ascend = None
-                if args.with_ascend:
+                if args.ascend:
+                    ascend = args.ascend
+                    allocated = alloc_with_ascendancy(d, cls, ascend, points)
+                elif args.with_ascend:
                     ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
                                                              gear, level, config, d, points, kw)
                 variants = None
@@ -420,7 +424,10 @@ def main() -> int:
                 if stats.get("TotalDPS", 0) <= 0:
                     continue
                 ascend = None
-                if args.with_ascend:
+                if args.ascend:
+                    ascend = args.ascend
+                    allocated = alloc_with_ascendancy(d, cls, ascend, points)
+                elif args.with_ascend:
                     ascend, allocated, _ = choose_ascendancy(pob, cls_name, active, supports,
                                                              gear, level, config, d, points, kw)
                 variants = None
@@ -458,6 +465,9 @@ def main() -> int:
                     allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw2)
                     supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                                 level, max_cands=6, top=3, config=config)
+                    ascend = args.ascend
+                    if ascend:
+                        allocated = alloc_with_ascendancy(d, cls, ascend, points)
                     variants = None
                     if args.craft and variant_tiers:
                         last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = cls_name, None, allocated, active
@@ -465,7 +475,7 @@ def main() -> int:
                     req = [{"name": u["name"], "slot": u["slot"],
                             "why": "build-enabling unique — required from the start of this build",
                             "est_cost": "check trade (build-defining)"}]
-                    p = make_proposal(pob, cls_name, None, active, supports, allocated, gear,
+                    p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                       level, elem, kind, config=config, craft_plan=plan,
                                       variants=variants, required=req,
                                       leveling=leveling_opts(elem, kind))

@@ -46,6 +46,9 @@ button { margin-top:16px; padding:10px 22px; background:#e8b34b; border:0; borde
   </select>
   <div class="row">
     <div><label>Class (mode class, or to restrict)</label><select name="cls" id="cls"></select></div>
+    <div><label>Ascendancy</label><select name="ascend" id="ascend">
+      <option value="auto">auto — test all, keep best</option>
+      <option value="">none</option></select></div>
     <div><label>Element</label><select name="element" id="element">
       <option value="">(any)</option><option>fire</option><option>cold</option>
       <option>lightning</option><option>chaos</option><option>physical</option></select></div>
@@ -72,11 +75,20 @@ button { margin-top:16px; padding:10px 22px; background:#e8b34b; border:0; borde
 </form>
 <script>
 const $ = id => document.getElementById(id);
+function loadAsc() {
+  fetch('/api/options?class=' + encodeURIComponent($('cls').value)).then(r => r.json()).then(o => {
+    $('ascend').length = 2;
+    for (const a of (o.ascendancies || []))
+      $('ascend').add(new Option(a.name + '  (' + a.internalId + ')', a.internalId));
+  });
+}
 fetch('/api/options').then(r => r.json()).then(o => {
   for (const c of o.classes) $('cls').add(new Option(c, c));
   for (const s of o.skills) $('skill').add(new Option(s, s));
   for (const u of o.uniques) $('unique').add(new Option(u, u));
+  loadAsc();
 });
+$('cls').onchange = loadAsc;
 $('f').onsubmit = e => {
   e.preventDefault();
   $('status').textContent = 'generating… (can take 1-3 min)';
@@ -93,14 +105,18 @@ WAIT = """<!doctype html><head><meta charset="utf-8"><meta http-equiv="refresh" 
 <p>Build generation running… this page refreshes to the report automatically.</p></body></html>"""
 
 
-def options_json():
+def options_json(cls=None):
     pobgen.DATA_DIR = DATA
     d = pobgen.load_data(DATA)
     skills = sorted({g["name"] for g in d["gems"]
                      if not g.get("isSupport") and isinstance(g.get("tags"), dict)
                      and g["tags"].get("grants_active_skill")})
     uniques = sorted(d["uniques_by_name"].keys())
-    return {"classes": sorted(d["classes"].keys()), "skills": skills, "uniques": uniques}
+    out = {"classes": sorted(d["classes"].keys()), "skills": skills, "uniques": uniques}
+    if cls and cls in d["classes"]:
+        out["ascendancies"] = [{"internalId": a.get("internalId"), "name": a.get("name")}
+                               for a in d["classes"][cls]["ascendancies"] if a.get("internalId")]
+    return out
 
 
 def run_finder(params):
@@ -128,7 +144,10 @@ def run_finder(params):
         cmd.append("--craft")
     if params.get("variants"):
         cmd += ["--variants", "budget,mid"]
-    if params.get("with_ascend"):
+    asc = params.get("ascend", ["auto"])[0]
+    if asc and asc != "auto" and asc != "":
+        cmd += ["--ascend", asc]
+    elif params.get("with_ascend"):
         cmd.append("--with-ascend")
     env = dict(os.environ)
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800)
@@ -155,7 +174,9 @@ class H(BaseHTTPRequestHandler):
         if path == "/" or path == "/index.html":
             self._send(200, INDEX.encode())
         elif path == "/api/options":
-            self._send(200, json.dumps(options_json()).encode(), "application/json")
+            q = parse_qs(urlparse(self.path).query)
+            self._send(200, json.dumps(options_json(q.get("class", [None])[0])).encode(),
+                       "application/json")
         elif path == "/api/status":
             self._send(200, json.dumps(RUNNING).encode(), "application/json")
         elif path == "/report":
