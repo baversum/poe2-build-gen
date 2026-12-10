@@ -312,21 +312,23 @@ def main() -> int:
     with pool_cls(workers=args.workers) as pob:
         config = pobgen.make_config_xml(boss=args.boss, enemy_level=args.enemy_level)
 
-        def make_gear(tags, unique=None, elem=None):
+        def make_gear(tags, unique=None, elem=None, wtypes=None):
             if args.craft:
-                return pobgen.crafted_gear(tags, level, unique=unique, element=elem)
-            return pobgen.default_gear(tags, level, unique=unique), None
+                return pobgen.crafted_gear(tags, level, unique=unique, element=elem,
+                                           weapon_types=wtypes)
+            return pobgen.default_gear(tags, level, unique=unique, weapon_types=wtypes), None
 
         variant_tiers = [t.strip() for t in args.variants.split(",") if t.strip()]
 
-        def make_variants(tags, unique=None, elem=None, supports=None):
+        def make_variants(tags, unique=None, elem=None, supports=None, wtypes=None):
             """Evaluate each budget tier; returns list of variant dicts."""
             out = []
             for tier in variant_tiers:
                 if tier not in pobgen.BUDGET_TIERS:
                     continue
                 g, plan, cost = pobgen.crafted_gear_variant(tags, level, unique=unique,
-                                                            element=elem, tier=tier)
+                                                            element=elem, tier=tier,
+                                                            weapon_types=wtypes)
                 st, _ = evaluate(pob, last_cls[0], last_ascend[0], active_ref[0], supports or [],
                                  last_alloc[0], g, level, config=config)
                 out.append({"name": tier, "label": pobgen.BUDGET_TIERS[tier]["label"],
@@ -369,6 +371,10 @@ def main() -> int:
             cls_name = args.cls or "Witch"
             cls = d["classes"][cls_name]
             pool = pobgen.active_skills(args.element, None)
+            dmg = [g for g in pool
+                   if not (set(g.get("tags") or {}) & {"buff", "aura", "herald", "meta", "warcry", "curse"})]
+            if dmg:
+                pool = dmg
             pool.sort(key=pobgen.gem_attr_req)
             skills = pool[-args.max_skills:] if len(pool) > args.max_skills else pool
             for active in skills:
@@ -382,7 +388,7 @@ def main() -> int:
                     kw += ["Attack Damage", "Attack Speed"]
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}; notables.update(res_nodes(d["nodes"]))
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear, plan = make_gear(tags, elem=elem)
+                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                             level, config=config)
@@ -396,12 +402,10 @@ def main() -> int:
                 variants = None
                 if args.craft and variant_tiers:
                     last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = cls_name, ascend, allocated, active
-                    variants = make_variants(tags, elem=elem, supports=supports)
+                    variants = make_variants(tags, elem=elem, supports=supports, wtypes=pobgen.gem_weapon_types(active))
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
                                   variants=variants, leveling=leveling_opts(elem, kind))
-                if (p["stats"].get("TotalDPS") or 0) <= 0:
-                    continue
                 proposals.append(p)
                 print(f"[{cls_name}/{active['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f} sup={p['supports']}", file=sys.stderr)
@@ -417,7 +421,7 @@ def main() -> int:
                 kw = [elem.capitalize() if elem else "Damage", "Damage", "Resistance", "maximum Life"]
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}; notables.update(res_nodes(d["nodes"]))
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear, plan = make_gear(tags, elem=elem)
+                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                             level, config=config)
@@ -435,7 +439,7 @@ def main() -> int:
                 variants = None
                 if args.craft and variant_tiers:
                     last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = cls_name, ascend, allocated, active
-                    variants = make_variants(tags, elem=elem, supports=supports)
+                    variants = make_variants(tags, elem=elem, supports=supports, wtypes=pobgen.gem_weapon_types(active))
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
                                   variants=variants, leveling=leveling_opts(elem, kind))
@@ -459,7 +463,7 @@ def main() -> int:
                 for active in skills[:3]:
                     tags = set(active.get("tags", {}).keys())
                     kind = "attack" if "attack" in tags else ("spell" if "spell" in tags else None)
-                    gear, plan = make_gear(tags, unique=u["name"], elem=elem)
+                    gear, plan = make_gear(tags, unique=u["name"], elem=elem, wtypes=pobgen.gem_weapon_types(active))
                     kw2 = [elem.capitalize() if elem else "Damage", "Damage", "Resistance", "maximum Life"]
                     notables = {n: 1 for n in notables_for(d["nodes"], kw2)}; notables.update(res_nodes(d["nodes"]))
                     allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points,
@@ -473,7 +477,7 @@ def main() -> int:
                     variants = None
                     if args.craft and variant_tiers:
                         last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = cls_name, None, allocated, active
-                        variants = make_variants(tags, unique=u["name"], elem=elem, supports=supports)
+                        variants = make_variants(tags, unique=u["name"], elem=elem, supports=supports, wtypes=pobgen.gem_weapon_types(active))
                     req = [{"name": u["name"], "slot": u["slot"],
                             "why": "build-enabling unique — required from the start of this build",
                             "est_cost": "check trade (build-defining)"}]
@@ -487,6 +491,8 @@ def main() -> int:
                           f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
 
     proposals.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
+    if any((p["stats"].get("TotalDPS") or 0) > 0 for p in proposals):
+        proposals = [p for p in proposals if (p["stats"].get("TotalDPS") or 0) > 0]
     seen = set()
     deduped = []
     for p in proposals:

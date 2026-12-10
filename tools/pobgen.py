@@ -206,7 +206,8 @@ def unique_slot(unique_name: str) -> str:
     return d["uniques_by_name"][unique_name]["slot"]
 
 
-def default_gear(active_tags: set, level: int = 90, unique: str | None = None) -> dict:
+def default_gear(active_tags: set, level: int = 90, unique: str | None = None,
+                 weapon_types: list | None = None) -> dict:
     """A simple 'budget leveling' item set: weapon matching the archetype plus
     armour pieces with life + resists so resists cap at 75."""
     d = load_data()
@@ -225,8 +226,10 @@ def default_gear(active_tags: set, level: int = 90, unique: str | None = None) -
             mods.append(f"+2 to Level of all {elem.capitalize()} Spell Skills")
         gear["Weapon 1"] = make_item_text(base["name"], mods) if base else None
     elif "attack" in active_tags:
-        wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
-        base = pick_base(bases, wtype, max_lvl)
+        base = pick_weapon_base(bases, weapon_types, max_lvl)
+        if not base:
+            wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
+            base = pick_base(bases, wtype, max_lvl)
         mods = ["60% increased Physical Damage", "Adds 10 to 20 Physical Damage"]
         gear["Weapon 1"] = make_item_text(base["name"], mods) if base else None
     else:
@@ -525,6 +528,33 @@ def find_gem(name: str) -> dict:
     return g
 
 
+def gem_weapon_types(gem: dict) -> list[str] | None:
+    """Weapon base types required by the gem's active skill, e.g. ['One Hand Mace',
+    'Two Hand Mace']. None means any weapon (or spell)."""
+    ge = gem.get("grantedEffect") or {}
+    wt = gem.get("weaponTypes") or ge.get("weaponTypes") or {}
+    if isinstance(wt, dict):
+        keys = [k for k, v in wt.items() if v and k != "None"]
+        return keys or None
+    if isinstance(wt, list):
+        return [w for w in wt if w and w != "None"] or None
+    return None
+
+
+def pick_weapon_base(bases, weapon_types, max_level: int = 68):
+    """Best (highest req level) base matching one of the skill's required weapon
+    types. Falls back to None."""
+    if weapon_types:
+        cands = []
+        for wt in weapon_types:
+            b = pick_base(bases, wt, max_level)
+            if b:
+                cands.append(b)
+        if cands:
+            return max(cands, key=lambda b: (b.get("req") or {}).get("level", 0))
+    return None
+
+
 def supports_for_tags(active_tags: set, max_supports: int = 4) -> list[dict]:
     """Pick support gems whose tags overlap the active skill's tags (naive)."""
     d = load_data()
@@ -589,7 +619,7 @@ SLOT_WKEYS = {
 # priority text patterns per gear role; first match wins per mod group
 GEAR_PRIORITIES = {
     "weapon_spell": ["Spell Damage", "to Level of all", "Mana", "Critical"],
-    "weapon_attack": ["Physical Damage", "Attack Speed", "Critical", "Accuracy"],
+    "weapon_attack": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
     "armour": ["maximum Life", "to Fire Resistance", "to Cold Resistance",
                "to Lightning Resistance", "to Chaos Resistance",
                "to all Elemental Resistances", "to all Attributes", "maximum Mana",
@@ -602,12 +632,35 @@ def _mod_eligible(mod, wkeys) -> bool:
     return any(w.get(k, 0) > 0 for k in wkeys) or w.get("default", 0) > 0
 
 
+# base type -> mod weightKey category. All weapons share the "weapon" category;
+# flat attack damage lives on gloves/ring/quiver (weightKey "default" covers them).
+WEAPON_TYPES = ("axe", "sword", "mace", "bow", "claw", "dagger", "crossbow",
+                "spear", "flail", "staff", "warstaff", "wand", "sceptre",
+                "talisman", "fishing", "traptool", "focus")
+BASE_TYPE_TO_WKEY = {
+    "body armour": "body_armour", "helmet": "helmet", "gloves": "gloves",
+    "boots": "boots", "belt": "belt", "ring": "ring", "amulet": "amulet",
+    "shield": "shield", "buckler": "shield", "quiver": "quiver", "flask": "flask",
+    "charm": "charm",
+}
+
+
+def base_wkey(base_type: str) -> str:
+    t = (base_type or "").lower()
+    for k, v in BASE_TYPE_TO_WKEY.items():
+        if k in t:
+            return v
+    if any(w in t for w in WEAPON_TYPES):
+        return "weapon"
+    return t.replace(" ", "_")
+
+
 def pick_mods(slot: str, base_type: str, priorities: list, ilvl: int = 86,
               n: int = 3, exclude_groups: set | None = None) -> list[dict]:
     """Pick up to n real mods for a slot: eligible by weightKey, matching a
     priority pattern, best tier (highest ilvl) per group."""
     d = load_data()
-    wkeys = list(SLOT_WKEYS.get(slot, ["default"])) + [base_type.lower().replace(" ", "_")]
+    wkeys = list(SLOT_WKEYS.get(slot, ["default"])) + [base_wkey(base_type)]
     exclude_groups = exclude_groups or set()
     by_group = {}
     for m in d["mods"]:
@@ -651,7 +704,8 @@ def essence_for_mod(mod_id: str, slot_type: str) -> str | None:
 
 
 def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
-                 element: str | None = None, n_mods: int = 3, ilvl: int | None = None):
+                 element: str | None = None, n_mods: int = 3, ilvl: int | None = None,
+                 weapon_types: list | None = None):
     """Gear built from real pool mods. Returns (gear dict slot->item text,
     craft_plan list)."""
     d = load_data()
@@ -679,8 +733,10 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
         base = pick_base(bases, "Staff", min(level, 68),
                          elem_hint=elem_cap) or pick_base(bases, "Wand", min(level, 68))
     elif "attack" in active_tags:
-        wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
-        base = pick_base(bases, wtype, min(level, 68))
+        base = pick_weapon_base(bases, weapon_types, min(level, 68))
+        if not base:
+            wtype = next((WEAPON_TAG_TO_TYPE[t] for t in active_tags if t in WEAPON_TAG_TO_TYPE), "Axe")
+            base = pick_base(bases, wtype, min(level, 68))
     else:
         base = pick_base(bases, "Staff", min(level, 68))
     if base:
@@ -715,12 +771,15 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
         if not base:
             continue
         target_resist = resist_cycle[i] if i < 4 else None
+        armour_prios = list(GEAR_PRIORITIES["armour"])
+        if kind == "attack":
+            armour_prios = ["Physical Damage to Attacks"] + armour_prios
         if target_resist:
             prios = [f"to {target_resist} Resistance", "to all Elemental Resistances"] + \
-                    [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
+                    [p for p in armour_prios if "Resistance" not in p]
         else:
             prios = ["to all Elemental Resistances", "to Chaos Resistance"] + \
-                    [p for p in GEAR_PRIORITIES["armour"] if "Resistance" not in p]
+                    [p for p in armour_prios if "Resistance" not in p]
         mods = pick_mods(slot, base["type"], prios, ilvl, n_mods,
                          exclude_groups=used_resist_groups)
         for m in mods:
@@ -785,11 +844,12 @@ BUDGET_TIERS = {
 }
 
 
-def crafted_gear_variant(active_tags, level, unique=None, element=None, tier="endgame"):
+def crafted_gear_variant(active_tags, level, unique=None, element=None, tier="endgame",
+                         weapon_types=None):
     """One budget variant of the crafted gear. Returns (gear, plan, cost)."""
     t = BUDGET_TIERS[tier]
     gear, plan = crafted_gear(active_tags, level, unique=unique, element=element,
-                              n_mods=t["n_mods"], ilvl=t["ilvl"])
+                              n_mods=t["n_mods"], ilvl=t["ilvl"], weapon_types=weapon_types)
     cost = build_cost(plan)
     return gear, plan, cost
 

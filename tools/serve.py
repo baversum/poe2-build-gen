@@ -68,7 +68,6 @@ summary { cursor:pointer; color:#7fb4e8; }
       <select name="unique" id="unique" size="4"></select></div>
   </div>
   <div class="row">
-    <div><label>Niveau</label><input type="number" name="level" value="90" min="1" max="100"></div>
     <div><label>Boss visé</label><select name="boss">
       <option value="">(zone normale)</option><option>Boss</option><option>Pinnacle</option><option>Uber</option></select></div>
     <div><label>Nb de builds</label><input type="number" name="top" value="3" min="1" max="20"></div>
@@ -78,6 +77,8 @@ summary { cursor:pointer; color:#7fb4e8; }
   <div class="chk"><input type="checkbox" name="variants" id="variants" checked>
     <label for="variants" style="margin:0">Variantes de budget (débutant / milieu de jeu) avec coûts</label></div>
   <details><summary>Options avancées</summary>
+    <label>Niveau cible de l'évaluation (le leveling est déjà couvert par la roadmap Act 1 → Endgame)</label>
+    <input type="number" name="level" value="90" min="1" max="100">
     <div class="row">
       <div><label>Workers parallèles (PoB2)</label><input type="number" name="workers" value="4" min="1" max="16"></div>
       <div><label>Itérations d'optimisation de l'arbre</label><input type="number" name="iters" value="3" min="0" max="20"></div>
@@ -111,7 +112,7 @@ fetch('/api/options').then(r => r.json()).then(o => {
   const saved = JSON.parse(localStorage.getItem('lastParams') || 'null');
   if (saved) for (const k in saved) { const el = $('f').elements[k]; if (el) el.value = saved[k]; }
 });
-$('cls').onchange = loadAsc;
+$('cls').onchange = () => { loadAsc(); $('ascend').value = 'auto'; };
 $('mode').onchange = () => {
   const m = $('mode').value;
   $('w-skill').style.display = m === 'skill' ? '' : 'none';

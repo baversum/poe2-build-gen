@@ -113,6 +113,12 @@ def tags_for(p):
 def render(proposals, meta=None) -> str:
     out = ["<html><head><meta charset='utf-8'><title>poe2-build-gen — builds</title>",
            f"<style>{CSS}</style></head><body>", "<h1>poe2-build-gen — propositions</h1>"]
+    if not proposals:
+        out.append('<div class="meta">⚠️ Aucun build viable trouvé pour ces critères. '
+                   'Essaie : ascendance « auto », un autre élément, boss = zone normale, '
+                   'ou un autre skill/unique.</div>')
+        out.append("</body></html>")
+        return "\n".join(out)
     if meta:
         m = " · ".join(f"{esc(k)}={esc(v)}" for k, v in meta.items() if v not in (None, "", "auto"))
         out.append(f'<div class="meta">Run : {m}</div>')

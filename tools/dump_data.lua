@@ -163,7 +163,12 @@ local keepTypes = {
 local bases = {}
 local nb = 0
 for id, b in pairs(data.itemBases or {}) do
-  if b.name and keepTypes[b.type] then
+  local t = (b.type or ""):lower()
+  local keep = false
+  for kt in pairs(keepTypes) do
+    if t:find(kt:lower(), 1, true) then keep = true; break end
+  end
+  if b.name and keep then
     local lvl = type(b.req) == "table" and (b.req.level or 0) or 0
     if lvl <= 70 then
       bases[#bases + 1] = {
