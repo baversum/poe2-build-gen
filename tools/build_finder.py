@@ -231,6 +231,16 @@ def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, leve
                                   pobgen.load_data()["classes"][cls_name]["startNodeId"],
                                   max(level - 1, 1), element=element, kind=kind,
                                   supports=supports)
+    # the endgame band must use the proposal's main skill (+ its supports),
+    # so the exported PoB code matches the reported endgame stats
+    if bands:
+        main_gems = [{"name": active["name"], "gem_id": active["id"],
+                      "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
+        for sp in (supports or [])[:5]:
+            main_gems.append({"name": sp["name"], "gem_id": sp["id"],
+                              "skill_id": sp["skillId"], "level": min(level, 20), "quality": 20})
+        bands[-1]["gems"] = main_gems
+        bands[-1]["skill"] = active["name"]
     item_sets = None
     if variants:
         item_sets = [(v["name"], v["gear"]) for v in variants] + [("endgame", gear)]
