@@ -218,14 +218,18 @@ for slotType, blocks in pairs(data.uniques or {}) do
       local base = lines[2]
       if name and base and not base:find("^[A-Z][a-z]+:") then
         local mods = {}
+        local source = nil
         for i = 3, #lines do
-          local l = cleanModLine(lines[i])
-          if l and #l > 0 and not l:find("^Variant:") and not l:find("^Implicits:") then
+          local raw = lines[i]
+          local src = raw:match("^Source:%s*(.+)")
+          if src then source = (source and (source .. " | ") or "") .. src end
+          local l = cleanModLine(raw)
+          if l and #l > 0 and not l:find("^Variant:") and not l:find("^Implicits:") and not l:find("^Source:") then
             mods[#mods + 1] = l
           end
         end
         uniques[#uniques + 1] = { name = name, base = base, slot = slot,
-                                   slotType = slotType, mods = mods }
+                                   slotType = slotType, mods = mods, source = source }
         nu = nu + 1
       end
     end

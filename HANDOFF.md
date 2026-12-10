@@ -196,7 +196,29 @@ IMPORTANT gotchas solved on 2026-12-10:
   pathing or charm/flask slots (charms don't parse from plain text mods).
 - Endgame points budget now includes ~30 quest points (level-1+30).
 
-M4 remaining: EV/cost calibration vs real prices, omens/desecrated craft sources.
+## Prices (base + optional poe.ninja refresh) + farm wiki + HTML report (2026-12-10)
+
+- `data/prices_base.json` (committed): fallback prices in chaos (currency,
+  essences by tier). `tools/update_prices.py` tries poe.ninja exchange API
+  (league auto-detect Standard/Hardcore, UA header, timeouts, per-type skip)
+  and merges into `<data>/prices.json`. NEVER fails hard: if poe.ninja is down
+  or empty (it often is), base prices are kept — exactly the "not always
+  available" case. Run: `python3 tools/update_prices.py --data $POB2_DATA`
+- pobgen: `price_of(name)`, `essence_price()`, `farm_hint(kind, name)`.
+  craft_plan entries carry `price_chaos` (mod cost model + essence price) and
+  `farm` (wiki hint); unique entries carry `price_chaos` (ninja if known) and
+  `source` (auto-extracted "Source:" line from PoB2 unique data — 46 uniques
+  have one, e.g. Assailum -> "Drops from unique{Kosis, The Revelation}").
+- `data/wiki.json` (committed, editable): essence farm (map essence monsters /
+  Perfect = pinnacle bosses), crafting currency hints, uniques fallback.
+- `tools/report.py`: proposals JSON -> standalone `report.html`. Craft/unique/
+  roadmap/variant entries are hover tooltips (title=) = native pop-ups in the
+  build/craft section. Usage: `build_finder ... > out.json && python3
+  tools/report.py out.json report.html`
+- mode unique marks the build-defining unique in `required` at the top of the
+  proposal so the player chooses knowingly.
+
+M4 remaining: omens/desecrated craft sources in the plan, price calibration.
 All milestones M0-M4 have working PoCs.
 
 ## Conventions

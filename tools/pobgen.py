@@ -50,6 +50,21 @@ def load_data(data_dir: str = DATA_DIR):
     if os.path.exists(ess_path):
         with open(ess_path) as f:
             essences = json.load(f)
+    # prices: refreshed prices.json if present, else base prices committed in repo
+    prices = {"currency": {}, "uniques": {}}
+    repo_data = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+    for pp in (os.path.join(data_dir, "prices.json"),
+               os.path.join(repo_data, "prices_base.json")):
+        if os.path.exists(pp):
+            with open(pp) as f:
+                prices = json.load(f)
+            if os.path.basename(pp) == "prices.json":
+                break
+    wiki_path = os.path.join(repo_data, "wiki.json")
+    wiki = {}
+    if os.path.exists(wiki_path):
+        with open(wiki_path) as f:
+            wiki = json.load(f)
     nodes = {n["id"]: n for n in tree["nodes"]}
     gems_by_name = {g["name"]: g for g in gems["gems"] if g.get("name")}
     uniques_by_name = {u["name"]: u for u in uniques["uniques"]}
@@ -58,6 +73,7 @@ def load_data(data_dir: str = DATA_DIR):
         "gems": gems["gems"], "gems_by_name": gems_by_name, "bases": bases["bases"],
         "uniques": uniques["uniques"], "uniques_by_name": uniques_by_name,
         "mods": mods["mods"], "essences": essences["essences"],
+        "prices": prices, "wiki": wiki,
     })
     return _cache
 
@@ -470,6 +486,37 @@ def roadmap_bands(nodes, start_id, points_total, element=None, kind=None,
     return out
 
 
+def price_of(name: str):
+    """Chaos-equivalent price from prices.json/prices_base.json, or None."""
+    d = load_data()
+    pr = d.get("prices") or {}
+    return (pr.get("currency") or {}).get(name) or (pr.get("uniques") or {}).get(name)
+
+
+def essence_price(essence_name: str | None):
+    if not essence_name:
+        return None
+    d = load_data()
+    pr = d.get("prices") or {}
+    if essence_name in (pr.get("currency") or {}):
+        return pr["currency"][essence_name]
+    tier = essence_name.split()[0]  # Lesser/Normal/Greater/Perfect
+    return (pr.get("essences_by_tier") or {}).get(tier)
+
+
+def farm_hint(kind: str, name: str | None = None) -> str:
+    d = load_data()
+    wiki = d.get("wiki") or {}
+    if kind == "essence":
+        w = wiki.get("essences") or {}
+        tier = (name or "").split()[0] if name else ""
+        return (w.get(tier) or w.get("*") or {}).get("farm", "")
+    if kind == "unique" and name:
+        u = (d.get("uniques_by_name") or {}).get(name) or {}
+        return u.get("source") or wiki.get("uniques_fallback", "")
+    return (wiki.get("crafting") or {}).get(kind, "")
+
+
 def find_gem(name: str) -> dict:
     d = load_data()
     g = d["gems_by_name"].get(name)
@@ -644,6 +691,10 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                      "mods_raw": mods, "cost": item_cost(mods),
                      "essence": next((essence_for_mod(m["id"], base["type"]) for m in mods
                                       if essence_for_mod(m["id"], base["type"])), None)})
+        e = plan[-1]["essence"]
+        plan[-1]["essence_price"] = essence_price(e)
+        plan[-1]["price_chaos"] = round(item_cost(mods) + (essence_price(e) or 0), 1)
+        plan[-1]["farm"] = farm_hint("essence", e) or farm_hint("transmutation_aug")
 
     # resist coverage: one specific resist on the first 4 armour slots
     # (fire/cold/lightning/chaos), then "all Elemental Resistances" on the rest,
@@ -655,8 +706,10 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                                           ("Amulet", "Amulet"), ("Ring 1", "Ring"), ("Ring 2", "Ring")]):
         if unique and unique_slot(unique) == slot:
             gear[slot] = unique_item_text(unique)
+            u = d["uniques_by_name"][unique]
             plan.append({"slot": slot, "base": "UNIQUE", "unique": unique, "mods": [],
-                         "cost": "trade"})
+                         "cost": "trade", "price_chaos": price_of(unique),
+                         "source": u.get("source"), "farm": farm_hint("unique", unique)})
             continue
         base = pick_base(bases, tsubstr, min(level, 68))
         if not base:
@@ -682,6 +735,9 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                      "essence": ess,
                      "hint": (f"essence {ess}" if ess else "alt/aug spam then regal")
                               + f", {n_mods} mods target"})
+        plan[-1]["essence_price"] = essence_price(ess)
+        plan[-1]["price_chaos"] = round(item_cost(mods) + (essence_price(ess) or 0), 1)
+        plan[-1]["farm"] = farm_hint("essence", ess) or farm_hint("transmutation_aug")
     return gear, plan
 
 
@@ -716,7 +772,7 @@ def item_cost(mods: list[dict], unique: bool = False):
 def build_cost(craft_plan: list[dict]) -> float:
     total = 0.0
     for entry in craft_plan:
-        c = entry.get("cost", item_cost(entry.get("mods_raw") or [], unique=entry.get("unique") is not None))
+        c = entry.get("price_chaos", entry.get("cost"))
         if isinstance(c, (int, float)):
             total += c
     return round(total, 1)

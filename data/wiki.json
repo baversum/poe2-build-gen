@@ -1,0 +1,18 @@
+{
+  "essences": {
+    "*": {
+      "farm": "Rare monsters imbued with an Essence (essence-volatile monsters on maps); reroll unwanted essences with Orb of Annulment / Essence crafting",
+      "note": "Lesser/Normal/Greater from map essence monsters; Perfect essences from pinnacle bosses (level 82+)"
+    },
+    "Perfect": {
+      "farm": "Pinnacle / Uber pinnacle bosses (level 82+). Target the boss whose guaranteed essence matches your craft."
+    }
+  },
+  "crafting": {
+    "transmutation_aug": "Any zone / vendor: Orb of Transmutation on a good base, Orb of Augmentation for the second mod",
+    "regal": "Orb of Regal (currency) to make a magic item rare",
+    "exalt": "Exalted Orb (or Ritual reroll) for the last mod on a rare",
+    "desecrate": "Desecrated ground in Abyssal encounters (Abyss mechanic), or Perfect Essence crafts"
+  },
+  "uniques_fallback": "World drop / trade. Check the unique's Source line when PoB2 data has one (see uniques.json 'source')."
+}

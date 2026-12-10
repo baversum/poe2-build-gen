@@ -1,0 +1,23 @@
+{
+  "unit": "chaos",
+  "updated": "base (fallback — run tools/update_prices.py to refresh from poe.ninja)",
+  "currency": {
+    "Divine Orb": 200,
+    "Chaos Orb": 1,
+    "Exalted Orb": 1.5,
+    "Regal Orb": 3,
+    "Orb of Alchemy": 0.6,
+    "Orb of Transmutation": 0.15,
+    "Orb of Augmentation": 0.3,
+    "Orb of Chance": 0.4,
+    "Vaal Orb": 8,
+    "Orb of Annulment": 30
+  },
+  "essences_by_tier": {
+    "Lesser": 1,
+    "Normal": 4,
+    "Greater": 12,
+    "Perfect": 80
+  },
+  "uniques": {}
+}
