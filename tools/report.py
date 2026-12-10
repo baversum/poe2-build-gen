@@ -46,6 +46,8 @@ th:hover { background: #323748; }
 button { padding: 6px 14px; background: #e8b34b; border: 0; border-radius: 6px;
          font-weight: bold; cursor: pointer; }
 button.copied { background: #4a9a5a; }
+.arch { background: #241f14; border: 1px solid #4a3a1a; border-radius: 6px;
+        padding: 8px 12px; margin: 8px 0; font-size: 13px; }
 .meta { background: #1c1f27; border: 1px solid #2c303c; border-radius: 8px;
         padding: 10px 14px; font-size: 13px; color: #9ab; margin-bottom: 16px; }
 details { margin: 6px 0; } summary { cursor: pointer; color: #7fb4e8; }
@@ -295,6 +297,12 @@ def render(proposals, meta=None) -> str:
         if p.get("unique"):
             title += f" (autour de {p['unique']})"
         out.append(f'<div class="build"><h2>#{i+1} {esc(title)}</h2>')
+        arch = p.get("archetype") or {}
+        if arch.get("title"):
+            out.append(f'<div class="arch"><b>🎯 {esc(arch["title"])}</b>'
+                       + (f' <span class="tag opt">{esc(arch.get("mechanic",""))}</span>' if arch.get("mechanic") else "")
+                       + (f'<br><span class="muted">{esc(arch.get("description",""))}</span>' if arch.get("description") else "")
+                       + "</div>")
         for r in p.get("required") or []:
             tip = f"Unique REQUIS pour ce build. Farm : {r.get('source') or r.get('why','?')} Prix : {r.get('est_cost','?')}"
             out.append(f'<span class="tag req" title="{esc(tip)}">requis : {esc(r["name"])}</span>')

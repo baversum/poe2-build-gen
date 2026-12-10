@@ -272,3 +272,29 @@ tree res nodes (res_nodes exists) or charm mods in crafted gear.
   re-run dump_data.lua into $RUNTIME_DIR/data, restart serve.py.
   TODO after launch: verify new tree version (likely 1_0), new classes
   (Duelist, Shadow, Marauder, Templar), new gems/uniques, re-run smoke test.
+
+## 2026-12-10 — archetype system (Infernalist-quality builds)
+
+New `data/archetypes.json`: per-ascendancy build archetypes (Infernalist=ignite fire,
+Stormweaver=lightning crit, Titan=phys slam, Pathfinder=poison, ...) + element/kind
+fallbacks. Each defines: preferred skills, supports_pref, tree keywords, weapon/armour
+mod priorities, description, config.
+
+Pipeline changes (build_finder/pobgen):
+- class mode orders candidate skills by archetype pref; keywords come from archetype.
+- NEW polish phase (inside the pool): top-N proposals are rebuilt around their
+  ascendancy archetype — archetype gear prios, alloc_with_ascendancy, supports with
+  pref-first ordering, hill-climb with max(iters*4, 12) iterations.
+- pick_mods: empty-weights mods are global (eligible everywhere); weapon slots also
+  match the specific wkey ("wand", "mace", ...); within a mod group the earliest
+  priority pattern wins over raw tier (fixes all-elem being crushed by chaos res).
+- resist groups: only specific resists are excluded per slot, so all-elem stays
+  available on amulet/rings.
+- spell weapons prefer wand/focus (they carry spell mods).
+- enemy level defaults to 84.
+
+Verified (Witch/Witch1 Infernalist, craft+variants): Firestorm 12208 DPS (was ~990
+generic), Fireball 5552, supports = Fire Penetration II / Elemental Focus / Fire
+Attunement / Controlled Destruction / Supercritical, resists 47/47/47/75 effective,
+budget/mid/endgame variants 3577/4572/5552 (Fireball). Report shows archetype card
+(title, mechanic, description) + interactive tree per build.

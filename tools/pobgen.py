@@ -78,6 +78,40 @@ def load_data(data_dir: str = DATA_DIR):
     return _cache
 
 
+def load_archetypes() -> dict:
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "archetypes.json")
+    with open(path) as f:
+        return json.load(f)
+
+
+def ascend_name_for(cls_name: str, ascend_id) -> str | None:
+    d = load_data()
+    c = d["classes"].get(cls_name) or {}
+    for a in c.get("ascendancies", []):
+        if a.get("internalId") == ascend_id:
+            return a.get("name")
+    return None
+
+
+def get_archetype(cls_name: str | None = None, ascend_id=None, active: dict | None = None) -> dict:
+    """Archetype by ascendancy name, else by active-skill element, else by kind."""
+    archs = load_archetypes()
+    name = ascend_name_for(cls_name, ascend_id) if (cls_name and ascend_id) else None
+    if name and name in archs:
+        return dict(archs[name], key=name)
+    if active:
+        tags = active.get("tags") or {}
+        tags = set(tags.keys()) if isinstance(tags, dict) else set(tags)
+        for e in ("fire", "cold", "lightning", "chaos", "physical"):
+            if e in tags and f"element:{e}" in archs:
+                return dict(archs[f"element:{e}"], key=f"element:{e}")
+        kind = "attack" if "attack" in tags else ("spell" if "spell" in tags else None)
+        if kind and f"kind:{kind}" in archs:
+            return dict(archs[f"kind:{kind}"], key=f"kind:{kind}")
+    return dict(archs.get("kind:spell", {}), key="kind:spell")
+
+
 def node_links(nodes, n_id):
     """Full adjacency of a node: linkedId is the real graph (connections is
     only a subset and reaches <10% of the tree from a class start)."""
@@ -207,7 +241,7 @@ def unique_slot(unique_name: str) -> str:
 
 
 def default_gear(active_tags: set, level: int = 90, unique: str | None = None,
-                 weapon_types: list | None = None) -> dict:
+                 weapon_types: list | None = None, arch_prios: dict | None = None) -> dict:
     """A simple 'budget leveling' item set: weapon matching the archetype plus
     armour pieces with life + resists so resists cap at 75."""
     d = load_data()
@@ -683,6 +717,8 @@ GEAR_PRIORITIES = {
 
 def _mod_eligible(mod, wkeys) -> bool:
     w = mod.get("weights") or {}
+    if not w:
+        return True  # untagged/global mod: eligible everywhere
     return any(w.get(k, 0) > 0 for k in wkeys) or w.get("default", 0) > 0
 
 
@@ -715,7 +751,19 @@ def pick_mods(slot: str, base_type: str, priorities: list, ilvl: int = 86,
     priority pattern, best tier (highest ilvl) per group."""
     d = load_data()
     wkeys = list(SLOT_WKEYS.get(slot, ["default"])) + [base_wkey(base_type)]
+    # weapon-specific weightKey ("Dueling Wand" -> "wand", "One Hand Mace" -> "mace")
+    parts = (base_type or "").lower().replace("-", " ").split()
+    if parts:
+        wkeys.append(parts[-1])
     exclude_groups = exclude_groups or set()
+
+    def prio(m):
+        t = m["text"].lower()
+        for i, p in enumerate(priorities):
+            if p.lower() in t:
+                return i
+        return len(priorities)
+
     by_group = {}
     for m in d["mods"]:
         if m.get("level", 0) > ilvl or m.get("group") in exclude_groups:
@@ -727,15 +775,10 @@ def pick_mods(slot: str, base_type: str, priorities: list, ilvl: int = 86,
             continue
         g = m.get("group") or m["id"]
         cur = by_group.get(g)
-        if cur is None or m["level"] > cur["level"]:
+        # within a group prefer the earliest priority pattern, then the best tier
+        if cur is None or prio(m) < prio(cur) or (prio(m) == prio(cur) and m["level"] > cur["level"]):
             by_group[g] = m
     # order by priority pattern index
-    def prio(m):
-        t = m["text"].lower()
-        for i, p in enumerate(priorities):
-            if p.lower() in t:
-                return i
-        return 99
     chosen = sorted(by_group.values(), key=prio)[:n]
     return chosen
 
@@ -759,7 +802,7 @@ def essence_for_mod(mod_id: str, slot_type: str) -> str | None:
 
 def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
                  element: str | None = None, n_mods: int = 3, ilvl: int | None = None,
-                 weapon_types: list | None = None):
+                 weapon_types: list | None = None, arch_prios: dict | None = None):
     """Gear built from real pool mods. Returns (gear dict slot->item text,
     craft_plan list)."""
     d = load_data()
@@ -772,20 +815,23 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
     elem_cap = element.capitalize() if element else None
 
     def weapon_priorities():
-        if kind == "attack":
+        if arch_prios and arch_prios.get("weapon_prios"):
+            p = list(arch_prios["weapon_prios"])
+        elif kind == "attack":
             p = list(GEAR_PRIORITIES["weapon_attack"])
             if elem_cap:
                 p = [f"{elem_cap} Damage"] + p
-            return p
-        p = list(GEAR_PRIORITIES["weapon_spell"])
-        if elem_cap:
-            p = [f"Level of all {elem_cap}", f"{elem_cap}"] + p
+        else:
+            p = list(GEAR_PRIORITIES["weapon_spell"])
+            if elem_cap:
+                p = [f"Level of all {elem_cap}", f"{elem_cap}"] + p
         return p
 
     # weapon
     if "spell" in active_tags:
-        base = pick_base(bases, "Staff", min(level, 68),
-                         elem_hint=elem_cap) or pick_base(bases, "Wand", min(level, 68))
+        base = (pick_base(bases, "Wand", min(level, 68), elem_hint=elem_cap)
+                or pick_base(bases, "Focus", min(level, 68))
+                or pick_base(bases, "Staff", min(level, 68), elem_hint=elem_cap))
     elif "attack" in active_tags:
         base = pick_weapon_base(bases, weapon_types, min(level, 68))
         if not base:
@@ -825,7 +871,7 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
         if not base:
             continue
         target_resist = resist_cycle[i] if i < 4 else None
-        armour_prios = list(GEAR_PRIORITIES["armour"])
+        armour_prios = list((arch_prios or {}).get("armour_prios") or GEAR_PRIORITIES["armour"])
         if kind == "attack":
             armour_prios = ["Physical Damage to Attacks"] + armour_prios
         if target_resist:
@@ -837,7 +883,10 @@ def crafted_gear(active_tags: set, level: int = 90, unique: str | None = None,
         mods = pick_mods(slot, base["type"], prios, ilvl, n_mods,
                          exclude_groups=used_resist_groups)
         for m in mods:
-            if "esistance" in m["text"]:
+            # only exclude specific-resist groups; all-elem/chaos share a group
+            # with them and must stay available for later slots
+            if ("esistance" in m["text"] and "all Elemental" not in m["text"]
+                    and "Chaos" not in m["text"]):
                 used_resist_groups.add(m.get("group") or m["id"])
         gear[slot] = make_item_text(base["name"], [m["text"] for m in mods])
         ess = next((essence_for_mod(m["id"], base["type"]) for m in mods
@@ -899,11 +948,12 @@ BUDGET_TIERS = {
 
 
 def crafted_gear_variant(active_tags, level, unique=None, element=None, tier="endgame",
-                         weapon_types=None):
+                         weapon_types=None, arch_prios=None):
     """One budget variant of the crafted gear. Returns (gear, plan, cost)."""
     t = BUDGET_TIERS[tier]
     gear, plan = crafted_gear(active_tags, level, unique=unique, element=element,
-                              n_mods=t["n_mods"], ilvl=t["ilvl"], weapon_types=weapon_types)
+                              n_mods=t["n_mods"], ilvl=t["ilvl"], weapon_types=weapon_types,
+                              arch_prios=arch_prios)
     cost = build_cost(plan)
     return gear, plan, cost
 

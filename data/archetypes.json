@@ -1,0 +1,218 @@
+{
+  "_comment": "Build archetypes. Keyed by ascendancy name; fallbacks keyed by 'element:<x>' or 'kind:<attack|spell>'. skills = preferred active skills (order matters), supports_pref = supports tried first, keywords = passive-tree keywords for notable targeting + hill-climb, weapon/armour = gear mod priorities, config = PoB config defaults.",
+
+  "Infernalist": {
+    "title": "Infernalist — Ignite de feu",
+    "element": "fire",
+    "mechanic": "ignite",
+    "description": "Des sorts de feu qui ignitent : chaque ignite actif sur l'ennemi boost tes dégâts (Bringer of Flame : all damage contributes to Ignite magnitude), le Hellhound (Loyal Hellhound) clear les packs, Fulmination boost la Flammability. Budget : rares avec +niveau des sorts de feu, dégâts de feu, ignite magnitude, vie et résistances.",
+    "skills": ["Incinerate", "Fireball", "Flameblast", "Firestorm", "Rolling Magma", "Ember Fusillade", "Flame Breath", "Molten Blast"],
+    "supports_pref": ["Immolate", "Ignite", "Fan The Flames", "Fire Penetration", "Controlled Destruction", "Wildfire", "Stormfire", "Elemental Focus", "Cruelty"],
+    "keywords": ["ignite", "flammability", "fire damage", "elemental damage", "ailment", "damage over time", "critical", "spell damage", "area of effect", "cast speed", "life", "resistance", "minion"],
+    "weapon_prios": ["to Level of all Fire", "Fire Damage", "Spell Damage", "Ignite", "Critical", "Mana", "Cast Speed"],
+    "armour_prios": ["maximum Life", "to Fire Resistance", "to Cold Resistance", "to Lightning Resistance", "to all Elemental Resistances", "maximum Mana", "Energy Shield"],
+    "config": {"enemy_level": 84, "boss": "None"}
+  },
+
+  "Blood Mage": {
+    "title": "Blood Mage — Sorts à coût de vie",
+    "element": "fire",
+    "mechanic": "life-cost spells",
+    "description": "Les skills coûtent de la vie (Sanguimancy / Life Remnants) : grosse vie + dégâts de sorts. Priorité +niveau de sorts, dégâts élémentaires, vie, ES.",
+    "skills": ["Fireball", "Incinerate", "Firestorm", "Flameblast", "Detonate Dead", "Volatile Dead"],
+    "supports_pref": ["Immolate", "Controlled Destruction", "Elemental Focus", "Fire Penetration", "Ignite"],
+    "keywords": ["spell damage", "fire damage", "elemental damage", "life", "critical", "area of effect", "cast speed", "resistance", "energy shield"],
+    "weapon_prios": ["to Level of all", "Spell Damage", "Fire Damage", "Critical", "Mana"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "Energy Shield", "maximum Mana"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Lich": {
+    "title": "Lich — Chaos / Damage over Time",
+    "element": "chaos",
+    "mechanic": "chaos dot",
+    "description": "Damage over time chaos (poison/ignite noir) + Energy Shield. Priorité dégâts chaos, dot, ES, vie.",
+    "skills": ["Essence Drain", "Contagion", "Dark Effigy", "Bone Blast", "Detonate Dead"],
+    "supports_pref": ["Void Manipulation", "Swift Affliction", "Controlled Destruction", "Ignite", "Chaos Penetration"],
+    "keywords": ["chaos damage", "damage over time", "ailment", "energy shield", "critical", "spell damage", "life", "resistance"],
+    "weapon_prios": ["to Level of all Chaos", "Chaos Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["Energy Shield", "maximum Life", "to Chaos Resistance", "to all Elemental Resistances"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Stormweaver": {
+    "title": "Stormweaver — Foudre crit",
+    "element": "lightning",
+    "mechanic": "shock crit",
+    "description": "Sorts de foudre qui choquent (Shock) + crit. Priorité dégâts de foudre, chance de crit, chance de shock, mana/ES.",
+    "skills": ["Spark", "Arc", "Lightning Bolt", "Ball Lightning", "Storm Call", "Galvanic Shards"],
+    "supports_pref": ["Lightning Penetration", "Controlled Destruction", "Elemental Focus", "Pinpoint Critical", "Supercritical", "Martial Tempo"],
+    "keywords": ["lightning damage", "elemental damage", "critical", "shock", "ailment", "spell damage", "cast speed", "mana", "energy shield", "resistance", "life"],
+    "weapon_prios": ["to Level of all Lightning", "Lightning Damage", "Spell Damage", "Critical", "Mana"],
+    "armour_prios": ["Energy Shield", "maximum Mana", "to Lightning Resistance", "to all Elemental Resistances", "maximum Life"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Chronomancer": {
+    "title": "Chronomancer — Froid / slow",
+    "element": "cold",
+    "mechanic": "cold slow",
+    "description": "Sorts de froid qui slow et gèlent partiellement, cooldown recovery. Priorité dégâts de froid, slow, cooldown, ES/mana.",
+    "skills": ["Frost Bomb", "Cold Snap", "Frostbolt", "Ice Nova", "Glacial Cascade", "Freezing Salvo"],
+    "supports_pref": ["Cold Penetration", "Controlled Destruction", "Elemental Focus", "Immolate"],
+    "keywords": ["cold damage", "elemental damage", "slow", "chill", "freeze", "cooldown", "spell damage", "critical", "energy shield", "resistance"],
+    "weapon_prios": ["to Level of all Cold", "Cold Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["Energy Shield", "to Cold Resistance", "to all Elemental Resistances", "maximum Life"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Titan": {
+    "title": "Titan — Slam physique",
+    "element": "physical",
+    "mechanic": "melee slam",
+    "description": "Gros slams de mace qui étourdissent. Priorité dégâts physiques, dégâts d'attaque, armure, vie, attack speed.",
+    "skills": ["Sunder", "Boneshatter", "Armour Breaker", "Earthquake", "Leap Slam", "Falling Thunder", "Molten Blast"],
+    "supports_pref": ["Brutality", "Close Combat", "Armour Demolisher", "Fire Penetration", "Ruthless", "Martial Tempo"],
+    "keywords": ["physical damage", "attack damage", "melee", "slam", "critical", "attack speed", "armour", "life", "resistance", "area of effect"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
+    "armour_prios": ["maximum Life", "Armour", "to all Elemental Resistances", "to Fire Resistance", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Deadeye": {
+    "title": "Deadeye — Projectile",
+    "element": "physical",
+    "mechanic": "projectile attack",
+    "description": "Tirs de projectile (arc) avec dégâts de projectile,Far Shot, crit. Priorité dégâts d'attaque, projectiles, crit, vitesse.",
+    "skills": ["Lightning Arrow", "Gas Arrow", "Explosive Shot", "Detonating Arrow", "Rapid Shot", "Siege Ballista"],
+    "supports_pref": ["Martial Tempo", "Elemental Focus", "Fire Penetration", "Brutality", "Pinpoint Critical", "Critical Damage"],
+    "keywords": ["projectile", "attack damage", "bow", "critical", "physical damage", "life", "resistance", "attack speed"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Projectile"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "Evasion", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Pathfinder": {
+    "title": "Pathfinder — Poison / flasks",
+    "element": "chaos",
+    "mechanic": "poison attack",
+    "description": "Attaques qui empoisonnent, flasks buffs. Priorité dégâts chaos, dot, flasks, vie.",
+    "skills": ["Poisonburst Arrow", "Gas Arrow", "Toxic Rain", "Viper Strike", "Plague Bearer"],
+    "supports_pref": ["Void Manipulation", "Swift Affliction", "Deadly Ailments", "Chaos Penetration", "Martial Tempo"],
+    "keywords": ["chaos damage", "poison", "ailment", "damage over time", "projectile", "attack damage", "life", "resistance", "flask"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Chaos Damage", "Attack Speed", "Critical"],
+    "armour_prios": ["maximum Life", "to Chaos Resistance", "to all Elemental Resistances", "Evasion"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Amazon": {
+    "title": "Amazon — Foudre / projectiles",
+    "element": "lightning",
+    "mechanic": "lightning projectile",
+    "description": "Tirs de foudre (Lightning Arrow) qui choquent. Priorité dégâts de foudre, projectiles, crit, shock.",
+    "skills": ["Lightning Arrow", "Frenzy Charge on hit bow", "Explosive Shot", "Galvanic Shards", "Storm Call"],
+    "supports_pref": ["Lightning Penetration", "Elemental Focus", "Martial Tempo", "Pinpoint Critical", "Fork"],
+    "keywords": ["lightning damage", "projectile", "attack damage", "critical", "shock", "life", "resistance", "evasion"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Lightning Damage", "Attack Speed", "Critical"],
+    "armour_prios": ["maximum Life", "to Lightning Resistance", "to all Elemental Resistances", "Evasion", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  },
+
+  "Tactician": {
+    "title": "Tactician — Arbalète",
+    "element": "physical",
+    "mechanic": "crossbow attack",
+    "description": "Tirs d'arbalète (crossbow) avec grenades. Priorité dégâts d'attaque, projectiles, vitesse, vie.",
+    "skills": ["Crossbow Shot", "Cluster Grenade", "Explosive Grenade", " fragmentation Grenade", "Galvanic Shards", "Perforate"],
+    "supports_pref": ["Martial Tempo", "Elemental Focus", "Fire Penetration", "Brutality", "Critical Damage"],
+    "keywords": ["attack damage", "projectile", "crossbow", "grenade", "critical", "attack speed", "life", "resistance"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "Armour", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  },
+
+  "element:fire": {
+    "title": "Spécialisation feu",
+    "element": "fire",
+    "mechanic": "fire",
+    "description": "Dégâts de feu + ignite. Priorité dégâts de feu, ignite, vie/résistances.",
+    "skills": ["Fireball", "Incinerate", "Flameblast", "Firestorm", "Rolling Magma"],
+    "supports_pref": ["Immolate", "Ignite", "Fire Penetration", "Controlled Destruction", "Elemental Focus"],
+    "keywords": ["fire damage", "elemental damage", "ignite", "ailment", "spell damage", "critical", "life", "resistance"],
+    "weapon_prios": ["to Level of all Fire", "Fire Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["maximum Life", "to Fire Resistance", "to all Elemental Resistances"],
+    "config": {"enemy_level": 84}
+  },
+  "element:cold": {
+    "title": "Spécialisation froid",
+    "element": "cold",
+    "mechanic": "cold",
+    "description": "Dégâts de froid + chill/freeze. Priorité dégâts de froid, slow, crit.",
+    "skills": ["Frostbolt", "Frost Bomb", "Ice Nova", "Cold Snap"],
+    "supports_pref": ["Cold Penetration", "Controlled Destruction", "Elemental Focus"],
+    "keywords": ["cold damage", "elemental damage", "chill", "freeze", "spell damage", "critical", "life", "resistance"],
+    "weapon_prios": ["to Level of all Cold", "Cold Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["maximum Life", "to Cold Resistance", "to all Elemental Resistances"],
+    "config": {"enemy_level": 84}
+  },
+  "element:lightning": {
+    "title": "Spécialisation foudre",
+    "element": "lightning",
+    "mechanic": "lightning",
+    "description": "Dégâts de foudre + shock. Priorité dégâts de foudre, crit, shock.",
+    "skills": ["Spark", "Arc", "Ball Lightning", "Lightning Bolt"],
+    "supports_pref": ["Lightning Penetration", "Controlled Destruction", "Elemental Focus", "Pinpoint Critical"],
+    "keywords": ["lightning damage", "elemental damage", "shock", "critical", "spell damage", "life", "resistance"],
+    "weapon_prios": ["to Level of all Lightning", "Lightning Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["maximum Life", "to Lightning Resistance", "to all Elemental Resistances"],
+    "config": {"enemy_level": 84}
+  },
+  "element:chaos": {
+    "title": "Spécialisation chaos",
+    "element": "chaos",
+    "mechanic": "chaos dot",
+    "description": "Dégâts chaos / damage over time.",
+    "skills": ["Essence Drain", "Contagion", "Dark Effigy"],
+    "supports_pref": ["Void Manipulation", "Swift Affliction", "Controlled Destruction"],
+    "keywords": ["chaos damage", "damage over time", "ailment", "spell damage", "critical", "life", "resistance"],
+    "weapon_prios": ["to Level of all Chaos", "Chaos Damage", "Spell Damage", "Critical"],
+    "armour_prios": ["maximum Life", "to Chaos Resistance", "to all Elemental Resistances"],
+    "config": {"enemy_level": 84}
+  },
+  "element:physical": {
+    "title": "Spécialisation physique",
+    "element": "physical",
+    "mechanic": "attack",
+    "description": "Dégâts physiques cuerpo à cuerpo ou à distance.",
+    "skills": ["Sunder", "Boneshatter", "Perforate", "Rain of Arrows"],
+    "supports_pref": ["Brutality", "Close Combat", "Martial Tempo", "Armour Demolisher"],
+    "keywords": ["physical damage", "attack damage", "critical", "attack speed", "life", "resistance", "armour"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "Armour", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  },
+  "kind:spell": {
+    "title": "Casuer générique",
+    "element": null,
+    "mechanic": "spell",
+    "description": "Sorts élémentaires génériques.",
+    "skills": [],
+    "supports_pref": ["Controlled Destruction", "Elemental Focus"],
+    "keywords": ["spell damage", "elemental damage", "critical", "cast speed", "life", "resistance"],
+    "weapon_prios": ["to Level of all", "Spell Damage", "Critical", "Mana"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "maximum Mana"],
+    "config": {"enemy_level": 84}
+  },
+  "kind:attack": {
+    "title": "Attaquant générique",
+    "element": null,
+    "mechanic": "attack",
+    "description": "Attaques physiques génériques.",
+    "skills": [],
+    "supports_pref": ["Brutality", "Martial Tempo", "Close Combat"],
+    "keywords": ["attack damage", "physical damage", "critical", "attack speed", "life", "resistance"],
+    "weapon_prios": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
+    "armour_prios": ["maximum Life", "to all Elemental Resistances", "Physical Damage to Attacks"],
+    "config": {"enemy_level": 84}
+  }
+}

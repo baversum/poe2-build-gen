@@ -185,13 +185,17 @@ def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, co
 
 
 def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
-                  max_cands=10, top=4, config="<Config/>"):
+                  max_cands=10, top=4, config="<Config/>", pref=None):
     base_gem = [{"name": active["name"], "gem_id": active["id"],
                  "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
     xml0 = pobgen.make_build_xml(cls_name, ascend, level, base_gem, allocated, items=gear,
                                  config=config)
     base_dps = pool.eval_xml(xml0).get("TotalDPS", 0)
-    cands = pobgen.supports_for_active(active, max_supports=max_cands)
+    cands = pobgen.supports_for_active(active, max_supports=200)
+    if pref:
+        prefset = {x.lower() for x in pref}
+        cands.sort(key=lambda g: 0 if (g.get("name") or "").lower() in prefset else 1)
+    cands = cands[:max_cands]
     xmls = []
     for s in cands:
         g = base_gem + [{"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
@@ -220,7 +224,7 @@ def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
 
 def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, level,
                   element, kind, config="<Config/>", craft_plan=None, variants=None,
-                  required=None, leveling=None):
+                  required=None, leveling=None, archetype=None):
     stats, _ = evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level,
                         config=config)
     bands = pobgen.roadmap_bands(pobgen.load_data()["nodes"],
@@ -256,6 +260,8 @@ def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, leve
         prop["required"] = required
     if leveling:
         prop["leveling_uniques_optional"] = leveling
+    if archetype:
+        prop["archetype"] = {k: archetype.get(k) for k in ("key", "title", "mechanic", "description")}
     return prop
 
 
@@ -322,17 +328,18 @@ def main() -> int:
 
     pool_cls = PobPool
     with pool_cls(workers=args.workers) as pob:
-        config = pobgen.make_config_xml(boss=args.boss, enemy_level=args.enemy_level)
+        config = pobgen.make_config_xml(boss=args.boss, enemy_level=args.enemy_level or 84)
 
-        def make_gear(tags, unique=None, elem=None, wtypes=None):
+        def make_gear(tags, unique=None, elem=None, wtypes=None, arch=None):
             if args.craft:
                 return pobgen.crafted_gear(tags, level, unique=unique, element=elem,
-                                           weapon_types=wtypes)
-            return pobgen.default_gear(tags, level, unique=unique, weapon_types=wtypes), None
+                                           weapon_types=wtypes, arch_prios=arch)
+            return pobgen.default_gear(tags, level, unique=unique, weapon_types=wtypes,
+                                       arch_prios=arch), None
 
         variant_tiers = [t.strip() for t in args.variants.split(",") if t.strip()]
 
-        def make_variants(tags, unique=None, elem=None, supports=None, wtypes=None):
+        def make_variants(tags, unique=None, elem=None, supports=None, wtypes=None, arch=None):
             """Evaluate each budget tier; returns list of variant dicts."""
             out = []
             for tier in variant_tiers:
@@ -340,7 +347,7 @@ def main() -> int:
                     continue
                 g, plan, cost = pobgen.crafted_gear_variant(tags, level, unique=unique,
                                                             element=elem, tier=tier,
-                                                            weapon_types=wtypes)
+                                                            weapon_types=wtypes, arch_prios=arch)
                 st, _ = evaluate(pob, last_cls[0], last_ascend[0], active_ref[0], supports or [],
                                  last_alloc[0], g, level, config=config)
                 out.append({"name": tier, "label": pobgen.BUDGET_TIERS[tier]["label"],
@@ -387,20 +394,32 @@ def main() -> int:
                    if not (set(g.get("tags") or {}) & {"buff", "aura", "herald", "meta", "warcry", "curse"})]
             if dmg:
                 pool = dmg
-            pool.sort(key=pobgen.gem_attr_req)
-            skills = pool[-args.max_skills:] if len(pool) > args.max_skills else pool
+            # archetype-driven skill preference when ascendancy/element is known
+            arch0 = pobgen.get_archetype(cls_name, args.ascend,
+                                         {"tags": {args.element: True}} if args.element else None)
+            pref_skills = arch0.get("skills") or []
+            if pref_skills:
+                by_name = {g.get("name"): g for g in pool}
+                ordered = [by_name[n] for n in pref_skills if n in by_name]
+                ordered += [g for g in pool if g.get("name") not in pref_skills]
+                skills = ordered[:args.max_skills]
+            else:
+                pool.sort(key=pobgen.gem_attr_req)
+                skills = pool[-args.max_skills:] if len(pool) > args.max_skills else pool
             for active in skills:
                 tags = set(active.get("tags", {}).keys())
                 kind = "attack" if "attack" in tags else ("spell" if "spell" in tags else None)
                 elem = args.element or next((e for e in ("fire", "cold", "lightning", "chaos", "physical") if e in tags), None)
-                kw = [elem.capitalize() if elem else "Damage", "Damage", "Critical", "Resistance", "maximum Life"]
+                arch = pobgen.get_archetype(cls_name, args.ascend, active)
+                kw = list(arch.get("keywords") or [])
+                kw += ["Damage", "Critical", "Resistance", "maximum Life"]
                 if kind == "spell":
                     kw += ["Spell Damage", "Cast Speed"]
                 elif kind == "attack":
                     kw += ["Attack Damage", "Attack Speed"]
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}; notables.update(res_nodes(d["nodes"]))
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
+                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active), arch=arch)
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                             level, max_cands=40, top=5, config=config)
@@ -417,7 +436,8 @@ def main() -> int:
                     variants = make_variants(tags, elem=elem, supports=supports, wtypes=pobgen.gem_weapon_types(active))
                 p = make_proposal(pob, cls_name, ascend, active, supports, allocated, gear,
                                   level, elem, kind, config=config, craft_plan=plan,
-                                  variants=variants, leveling=leveling_opts(elem, kind))
+                                  variants=variants, leveling=leveling_opts(elem, kind),
+                                  archetype=arch)
                 proposals.append(p)
                 print(f"[{cls_name}/{active['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                       f"Life={(p['stats'].get('Life') or 0):.0f} sup={p['supports']}", file=sys.stderr)
@@ -433,7 +453,7 @@ def main() -> int:
                 kw = [elem.capitalize() if elem else "Damage", "Damage", "Resistance", "maximum Life"]
                 notables = {n: 1 for n in notables_for(d["nodes"], kw)}; notables.update(res_nodes(d["nodes"]))
                 allocated = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points, prefer=notables)
-                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
+                gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active), arch=arch)
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
                                             level, max_cands=40, top=5, config=config)
@@ -502,20 +522,85 @@ def main() -> int:
                     print(f"[{cls_name}/{active['name']}+{u['name']}] DPS={(p['stats'].get('TotalDPS') or 0):.0f} "
                           f"Life={(p['stats'].get('Life') or 0):.0f}", file=sys.stderr)
 
-    proposals.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
-    if any((p["stats"].get("TotalDPS") or 0) > 0 for p in proposals):
-        proposals = [p for p in proposals if (p["stats"].get("TotalDPS") or 0) > 0]
-    seen = set()
-    deduped = []
-    for p in proposals:
-        key = json.dumps([p.get("stats"), p.get("skill"), p.get("ascendancy"),
-                          [c.get("base") for c in (p.get("craft_plan") or [])]],
-                         sort_keys=True, default=str)
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(p)
-    out = deduped[: args.top]
+        proposals.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
+        if any((p["stats"].get("TotalDPS") or 0) > 0 for p in proposals):
+            proposals = [p for p in proposals if (p["stats"].get("TotalDPS") or 0) > 0]
+        seen = set()
+        deduped = []
+        for p in proposals:
+            key = json.dumps([p.get("stats"), p.get("skill"), p.get("ascendancy"),
+                              [c.get("base") for c in (p.get("craft_plan") or [])]],
+                             sort_keys=True, default=str)
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append(p)
+
+        # --- polish: rebuild top proposals around their ascendancy archetype ---
+        # (archetype keywords + gear prios + preferred supports + longer hill-climb)
+        def polish(p):
+            active = pobgen.find_gem(p["skill"])
+            tags = set(active.get("tags", {}).keys())
+            kind = "attack" if "attack" in tags else ("spell" if "spell" in tags else None)
+            elem = next((e for e in ("fire", "cold", "lightning", "chaos", "physical") if e in tags), None)
+            arch = pobgen.get_archetype(p["class"], p.get("ascendancy"), active)
+            kw = list(arch.get("keywords") or []) + ["Damage", "Critical", "Resistance", "maximum Life"]
+            cls = d["classes"][p["class"]]
+            gear2, plan2 = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active),
+                                     arch=arch)
+            if p.get("ascendancy"):
+                allocated2 = alloc_with_ascendancy(d, cls, p["ascendancy"], points)
+            else:
+                notables = {n: 1 for n in notables_for(d["nodes"], kw)}
+                notables.update(res_nodes(d["nodes"]))
+                allocated2 = pobgen.bfs_allocate(d["nodes"], cls["startNodeId"], points,
+                                                 prefer=notables)
+            supports2, _ = best_supports(pob, p["class"], p.get("ascendancy"), active,
+                                         allocated2, gear2, level, max_cands=40, top=5,
+                                         config=config, pref=arch.get("supports_pref"))
+            # longer hill-climb for the polished tree
+            gems = [{"name": active["name"], "gem_id": active["id"],
+                     "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
+            for s_ in supports2:
+                gems.append({"name": s_["name"], "gem_id": s_["id"], "skill_id": s_["skillId"],
+                             "level": min(level, 20), "quality": 20})
+            def make_xml(alloc):
+                return pobgen.make_build_xml(p["class"], p.get("ascendancy"), level, gems, alloc,
+                                            items=gear2, config=config)
+            def score_fn(st):
+                res = sum(min(st.get(k) or 0, 75) for k in
+                          ("FireResist", "ColdResist", "LightningResist", "ChaosResist"))
+                return (st.get("TotalDPS") or 0) + (st.get("Life") or 0) * 5 + res * 40
+            allocated2, _ = hill_climb_pool(pob, make_xml, d["nodes"], cls["startNodeId"],
+                                            allocated2, kw, max(args.iters * 4, 12), score_fn)
+            variants2 = None
+            if args.craft and variant_tiers:
+                last_cls[0], last_ascend[0], last_alloc[0], active_ref[0] = \
+                    p["class"], p.get("ascendancy"), allocated2, active
+                variants2 = make_variants(tags, elem=elem, supports=supports2,
+                                          wtypes=pobgen.gem_weapon_types(active), arch=arch)
+            np = make_proposal(pob, p["class"], p.get("ascendancy"), active, supports2,
+                               allocated2, gear2, level, elem, kind, config=config,
+                               craft_plan=plan2, variants=variants2,
+                               leveling=leveling_opts(elem, kind), archetype=arch)
+            if p.get("unique"):
+                np["unique"] = p["unique"]
+            if p.get("required"):
+                np["required"] = p["required"]
+            print(f"[polish {p['class']}/{active['name']}/{arch.get('key')}] "
+                  f"DPS={p['stats'].get('TotalDPS'):.0f} -> {np['stats'].get('TotalDPS'):.0f}",
+                  file=sys.stderr)
+            return np
+
+        polished = []
+        for p in deduped[: args.top]:
+            try:
+                polished.append(polish(p))
+            except Exception as e:
+                print(f"[polish failed: {e}]", file=sys.stderr)
+                polished.append(p)
+        polished.sort(key=lambda p: -(p["stats"].get("TotalDPS") or 0))
+        out = polished
     print(json.dumps(out, indent=2))
     return 0
 
