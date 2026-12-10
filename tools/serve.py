@@ -197,8 +197,8 @@ def run_finder(params):
     asc = params.get("ascend", ["auto"])[0]
     if asc and asc != "auto" and asc != "":
         cmd += ["--ascend", asc]
-    elif params.get("with_ascend"):
-        cmd.append("--with-ascend")
+    else:
+        cmd.append("--with-ascend")  # auto: pick the best ascendancy per build
     import time as _t
     t0 = _t.time()
     env = dict(os.environ)

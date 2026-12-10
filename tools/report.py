@@ -65,7 +65,12 @@ details { margin: 6px 0; } summary { cursor: pointer; color: #7fb4e8; }
            border: 1px solid #2c303c; border-radius: 5px; cursor: pointer; margin-left: auto; }
 .tree-scroll { max-height: 560px; overflow: auto; cursor: grab; }
 .tree-scroll svg { display: block; width: 100%; height: auto; }
-circle.tn { fill: #333947; stroke: #22262f; stroke-width: 1; }
+circle.tn { fill: #3d4456; stroke: #22262f; stroke-width: 1; }
+text.nlabel { fill: #8b93a7; font-size: 26px; pointer-events: none; paint-order: stroke;
+              stroke: #101218; stroke-width: 4px; }
+.nodeinfo { margin-left: 8px; font-size: 12px; color: #ffd98a; max-width: 46%;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nodeinfo b { color: #fff; }
 circle.tn.start { fill: #3a6a9a; } circle.tn.astart { fill: #7a4a9a; }
 circle.alloc { fill: #e8b34b; stroke: #fff2cf; stroke-width: 1.5; }
 .bandg { display: none; } .bandg.on { display: block; }
@@ -131,11 +136,15 @@ def tags_for(p):
 
 
 def tree_svg(p, idx):
-    """SVG of the passive tree with allocated nodes highlighted per roadmap band."""
+    """Interactive SVG of the passive tree: full tree faint, allocated nodes gold,
+    per-roadmap-band tabs, hover/click info panel, labels on notables/keystones,
+    initial view zoomed on the class start, pan (drag) + zoom (wheel/buttons)."""
     try:
         pobgen.DATA_DIR = os.environ.get("POB2_DATA", "/tmp/pob2-data")
         d = pobgen.load_data()
         nodes = d["nodes"]
+        cls = d["classes"].get(p.get("class")) or {}
+        start_id = cls.get("startNodeId")
     except Exception:
         return ""
     bands = p.get("roadmap") or []
@@ -179,8 +188,14 @@ def tree_svg(p, idx):
             cls = "tn start"
         elif n.get("type") == "AscendClassStart":
             cls = "tn astart"
-        base.append(f'<circle class="{cls}" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}">'
-                    f"<title>{tip(n)}</title></circle>")
+        name = esc(n.get("dn") or n.get("name") or "")
+        sd = esc("; ".join(str(x) for x in (n.get("sd") or [])))
+        base.append(f'<circle class="{cls}" data-id="{nid}" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}" '
+                    f'data-name="{name}" data-stats="{sd}"><title>{tip(n)}</title></circle>')
+        # labels for notables / keystones / class starts
+        if n.get("type") in ("Notable", "Keystone", "ClassStart", "AscendClassStart") and name:
+            base.append(f'<text class="nlabel" x="{X(n):.0f}" y="{Y(n) - r - 6:.0f}" '
+                        f'text-anchor="middle">{name}</text>')
     base.append("</g>")
     all_alloc = set()
     for _, _, sset in band_sets:
@@ -204,20 +219,30 @@ def tree_svg(p, idx):
             if not n:
                 continue
             r = (n.get("size") or 54) / 10.0 + 2.5
-            cs.append(f'<circle class="alloc" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}">'
-                      f"<title>{tip(n)}</title></circle>")
+            nm = esc(n.get("dn") or n.get("name") or "")
+            sd = esc("; ".join(str(x) for x in (n.get("sd") or [])))
+            cs.append(f'<circle class="alloc" cx="{X(n):.0f}" cy="{Y(n):.0f}" r="{r:.1f}" '
+                      f'data-name="{nm}" data-stats="{sd}"><title>{tip(n)}</title></circle>')
         on = " on" if i == len(band_sets) - 1 else ""
         groups.append(f'<g class="bandg{on}" data-b="{i}">' + "".join(cs) + "</g>")
     tabs = "".join(
         f'<button class="bandbtn{" active" if i == len(band_sets)-1 else ""}" data-b="{i}" data-svg="t{idx}">'
         f"{esc(name)} (lvl {lvl})</button>"
         for i, (name, lvl, _) in enumerate(band_sets))
+    # initial view: zoomed on the class start node
+    sn = nodes.get(start_id) if start_id else None
+    if sn:
+        zw = W / 5.0
+        ivb = f"{X(sn) - zw/2:.0f} {Y(sn) - zw/2:.0f} {zw:.0f} {zw:.0f}"
+    else:
+        ivb = f"0 0 {W:.0f} {H:.0f}"
     return (f'<div class="tree-wrap"><div class="tree-bar">{tabs}'
+            f'<button class="zoombtn" data-z="fit" data-svg="t{idx}">tout voir</button>'
             f'<button class="zoombtn" data-z="0.7" data-svg="t{idx}">−</button>'
             f'<button class="zoombtn" data-z="1.4" data-svg="t{idx}">+</button>'
-            f'<button class="zoombtn" data-z="reset" data-svg="t{idx}">reset</button></div>'
+            f'<div class="nodeinfo" id="ni{idx}">Survole un nœud…</div></div>'
             f'<div class="tree-scroll" id="scroll{idx}">'
-            f'<svg id="t{idx}" viewBox="0 0 {W:.0f} {H:.0f}" data-vb="0 0 {W:.0f} {H:.0f}">'
+            f'<svg id="t{idx}" viewBox="{ivb}" data-vb="0 0 {W:.0f} {H:.0f}">'
             + edges + "".join(base) + aedge_svg + "".join(groups) + "</svg></div></div>")
 
 
@@ -362,6 +387,22 @@ document.querySelectorAll('button.copy').forEach(b => b.onclick = () => {
     setTimeout(() => { b.textContent = '📋 Copier le code PoB'; b.classList.remove('copied'); }, 1500);
   });
 });
+document.querySelectorAll('.tree-scroll').forEach(sc => {
+  const svg = sc.querySelector('svg');
+  const panel = document.getElementById('ni' + svg.id.slice(1));
+  svg.addEventListener('mouseover', e => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.name && panel) {
+      panel.innerHTML = '<b>' + t.dataset.name + '</b>' + (t.dataset.stats ? ' — ' + t.dataset.stats : '');
+    }
+  });
+  svg.addEventListener('click', e => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.name && panel) {
+      panel.innerHTML = '<b>' + t.dataset.name + '</b>' + (t.dataset.stats ? ' — ' + t.dataset.stats : '');
+    }
+  });
+});
 document.querySelectorAll('.bandbtn').forEach(b => b.onclick = () => {
   const svg = document.getElementById(b.dataset.svg);
   svg.querySelectorAll('.bandg').forEach(g => g.classList.toggle('on', g.dataset.b === b.dataset.b));
@@ -371,7 +412,7 @@ document.querySelectorAll('.bandbtn').forEach(b => b.onclick = () => {
 document.querySelectorAll('.zoombtn').forEach(b => b.onclick = () => {
   const svg = document.getElementById(b.dataset.svg);
   let vb = svg.dataset.vb.split(/\s+/).map(Number);
-  if (b.dataset.z === 'reset') { svg.setAttribute('viewBox', svg.dataset.vb); return; }
+  if (b.dataset.z === 'reset' || b.dataset.z === 'fit') { svg.setAttribute('viewBox', svg.dataset.vb); return; }
   const f = parseFloat(b.dataset.z);
   const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
   vb = [cx - vb[2] / (2 * f), cy - vb[3] / (2 * f), vb[2] / f, vb[3] / f];

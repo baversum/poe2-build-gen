@@ -175,10 +175,10 @@ def alloc_with_ascendancy(d, cls, ascend_internal_id, points):
 
 def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, config="<Config/>"):
     gems = [{"name": active["name"], "gem_id": active["id"],
-             "skill_id": active["skillId"], "level": min(level, 20)}]
+             "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
     for s in supports:
         gems.append({"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
-                     "level": min(level, 20)})
+                     "level": min(level, 20), "quality": 20})
     xml = pobgen.make_build_xml(cls_name, ascend, level, gems, allocated, items=gear,
                                 config=config)
     return pob.eval_xml(xml), xml
@@ -187,7 +187,7 @@ def evaluate(pob, cls_name, ascend, active, supports, allocated, gear, level, co
 def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
                   max_cands=10, top=4, config="<Config/>"):
     base_gem = [{"name": active["name"], "gem_id": active["id"],
-                 "skill_id": active["skillId"], "level": min(level, 20)}]
+                 "skill_id": active["skillId"], "level": min(level, 20), "quality": 20}]
     xml0 = pobgen.make_build_xml(cls_name, ascend, level, base_gem, allocated, items=gear,
                                  config=config)
     base_dps = pool.eval_xml(xml0).get("TotalDPS", 0)
@@ -195,7 +195,7 @@ def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
     xmls = []
     for s in cands:
         g = base_gem + [{"name": s["name"], "gem_id": s["id"], "skill_id": s["skillId"],
-                         "level": min(level, 20)}]
+                         "level": min(level, 20), "quality": 20}]
         xmls.append(pobgen.make_build_xml(cls_name, ascend, level, g, allocated, items=gear,
                                           config=config))
     results = pool.map_eval(xmls) if xmls else []
@@ -205,7 +205,17 @@ def best_supports(pool, cls_name, ascend, active, allocated, gear, level,
         if delta > 0:
             good.append((delta, s))
     good.sort(key=lambda x: -x[0])
-    return [s for _, s in good[:top]], base_dps
+    # dedupe by gem family: PoB keeps only the best gem of a family anyway
+    chosen, chosen_families = [], set()
+    for _, s in good:
+        fam = set((s.get("grantedEffect") or {}).get("gemFamily") or [])
+        if fam & chosen_families:
+            continue
+        chosen.append(s)
+        chosen_families |= fam
+        if len(chosen) >= top:
+            break
+    return chosen, base_dps
 
 
 def make_proposal(pob, cls_name, ascend, active, supports, allocated, gear, level,
@@ -393,7 +403,7 @@ def main() -> int:
                 gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
-                                            level, config=config)
+                                            level, max_cands=40, top=5, config=config)
                 ascend = None
                 if args.ascend:
                     ascend = args.ascend
@@ -426,7 +436,7 @@ def main() -> int:
                 gear, plan = make_gear(tags, elem=elem, wtypes=pobgen.gem_weapon_types(active))
                 allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw)
                 supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
-                                            level, config=config)
+                                            level, max_cands=40, top=5, config=config)
                 stats, _ = evaluate(pob, cls_name, None, active, supports, allocated, gear,
                                     level, config=config)
                 if stats.get("TotalDPS", 0) <= 0:
@@ -472,7 +482,7 @@ def main() -> int:
                                                     prefer=notables)
                     allocated, _ = maybe_climb(cls_name, None, active, allocated, gear, kw2)
                     supports, _ = best_supports(pob, cls_name, None, active, allocated, gear,
-                                                level, max_cands=6, top=3, config=config)
+                                                level, max_cands=40, top=5, config=config)
                     ascend = args.ascend
                     if ascend:
                         allocated = alloc_with_ascendancy(d, cls, ascend, points)

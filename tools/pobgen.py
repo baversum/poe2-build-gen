@@ -152,7 +152,7 @@ def bfs_allocate(nodes, start_id: int, points: int, prefer: set | None = None,
     return order if ordered else sorted(allocated)
 
 
-GEM_ATTRS = ('count="1" level="{level}" quality="0" nameSpec="{name}" '
+GEM_ATTRS = ('count="1" level="{level}" quality="{quality}" nameSpec="{name}" '
              'skillId="{skill_id}" gemId="{gem_id}" enabled="true" '
              'enableGlobal1="true" enableGlobal2="true" corrupted="false"')
 
@@ -286,7 +286,7 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
     nodes_str = ",".join(str(n) for n in allocated_nodes)
     gem_xml = "\n".join(
         "      <Gem " + GEM_ATTRS.format(
-            level=g.get("level", 20), name=g["name"],
+            level=g.get("level", 20), quality=g.get("quality", 20), name=g["name"],
             skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
         for g in gems)
     items_xml = "<Items/>"
@@ -306,7 +306,7 @@ def make_build_xml(class_name: str, ascend_internal_id: str | None, level: int,
   <Tree activeSpec="1">
     <Spec title="{title}" classInternalId="{class_internal}" ascendClassId="{ascend_class_id}" ascendancyInternalId="{ascend_internal_id or ''}" nodes="{nodes_str}" masteryEffects="" url=""/>
   </Tree>
-  <Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="0">
+  <Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="20">
     <SkillSet id="1" title="{title}">
       <Skill enabled="true" mainActiveSkill="1" includeInFullDPS="true" label="">
 {gem_xml}
@@ -426,8 +426,8 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
             f'masteryEffects="" url=""/>')
         gem_xml = "\n".join(
             "        <Gem " + GEM_ATTRS.format(
-                level=g.get("level", min(b["level"], 20)), name=g["name"],
-                skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
+                level=g.get("level", min(b["level"], 20)), quality=g.get("quality", 20),
+                name=g["name"], skill_id=g["skill_id"], gem_id=g["gem_id"]) + "/>"
             for g in b["gems"])
         skillset_xml.append(
             f'    <SkillSet id="{i}" title="{xml_escape(b["title"])}">\n'
@@ -458,7 +458,7 @@ def make_roadmap_xml(class_name: str, ascend_internal_id: str | None,
   <Tree activeSpec="{n}">
 {chr(10).join(spec_xml)}
   </Tree>
-  <Skills activeSkillSet="{n}" defaultGemLevel="normalMaximum" defaultGemQuality="0">
+  <Skills activeSkillSet="{n}" defaultGemLevel="normalMaximum" defaultGemQuality="20">
 {chr(10).join(skillset_xml)}
   </Skills>
   {items_xml}
@@ -571,22 +571,76 @@ def supports_for_tags(active_tags: set, max_supports: int = 4) -> list[dict]:
     return [g for _, g in scored[:max_supports]]
 
 
-def supports_for_active(active: dict, max_supports: int = 30) -> list[dict]:
-    """Support gems that PoB2 would actually link to this active skill:
-    requireSkillTypes ⊆ active skillTypeIds and excludeSkillTypes ∩ active = ∅."""
+# SkillType enum ids for the boolean operators used in require/excludeSkillTypes
+ST_OR, ST_AND, ST_NOT = 73, 74, 75
+
+
+def _type_expr_match(expr, skill_ids) -> bool:
+    """Evaluate PoB2's postfix skill-type expression (calcLib.doesTypeExpressionMatch):
+    plain ids are pushed, OR/AND/NOT combine the stack; matches if any stack top is true."""
+    stack = []
+    for t in expr or []:
+        if t == ST_OR:
+            other = stack.pop() if stack else False
+            cur = stack.pop() if stack else False
+            stack.append(cur or other)
+        elif t == ST_AND:
+            other = stack.pop() if stack else False
+            cur = stack.pop() if stack else False
+            stack.append(cur and other)
+        elif t == ST_NOT:
+            stack.append(not (stack.pop() if stack else False))
+        else:
+            stack.append(t in skill_ids)
+    return any(stack)
+
+
+def _support_relevance(g: dict, active: dict) -> float:
+    """Heuristic rank: damage-dealing supports first (element match, 'more',
+    crit, pen), then tag overlap with the active skill."""
+    ge = g.get("grantedEffect") or {}
+    text = " ".join(str(x) for x in (ge.get("description") or "") .split("\n")) if isinstance(ge.get("description"), str) else ""
+    stats = " ".join(str(x) for st in (ge.get("statSets") or []) for x in (st.get("stats") or {}).values()) if isinstance(ge.get("statSets"), list) else ""
+    blob = (text + " " + stats).lower()
+    atags = active.get("tags") or {}
+    atags = set(atags.keys()) if isinstance(atags, dict) else set(atags)
+    gtags = g.get("tags") or {}
+    gtags = set(gtags.keys()) if isinstance(gtags, dict) else set(gtags)
+    score = len(atags & gtags) * 0.5
+    for e in ("fire", "cold", "lightning", "chaos", "physical"):
+        if e in atags and e in blob:
+            score += 3
+    if "more" in blob:
+        score += 2
+    if "penetrat" in blob:
+        score += 2
+    if "critical" in blob:
+        score += 1
+    if "damage" in blob:
+        score += 1
+    return score
+
+
+def supports_for_active(active: dict, max_supports: int = 200) -> list[dict]:
+    """Support gems PoB2 would actually link to this active skill:
+    requireSkillTypes expression matches active skillTypeIds, exclude does not.
+    Results are ranked by relevance so evaluating the first N is meaningful."""
     d = load_data()
     active_ids = set(active.get("skillTypeIds") or [])
     out = []
     for g in d["gems"]:
         if not g.get("isSupport") or not g.get("skillId"):
             continue
-        req = set(g.get("requireSkillTypes") or [])
-        exc = set(g.get("excludeSkillTypes") or [])
-        if req and not req <= active_ids:
+        req = g.get("requireSkillTypes") or []
+        exc = g.get("excludeSkillTypes") or []
+        if req and not _type_expr_match(req, active_ids):
             continue
-        if exc & active_ids:
+        if exc and _type_expr_match(exc, active_ids):
+            continue
+        if (g.get("grantedEffect") or {}).get("supportGemsOnly"):
             continue
         out.append(g)
+    out.sort(key=lambda g: -_support_relevance(g, active))
     return out[:max_supports]
 
 
