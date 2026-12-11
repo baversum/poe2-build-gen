@@ -106,6 +106,40 @@ def classify(text, cats):
     return [name for name, rx in cats if rx.search(text or "")]
 
 
+def write_json_split(path, obj, max_bytes=45000):
+    """Write compact JSON; if the result would exceed max_bytes and obj is a list,
+    split it into <stem>_000.json, _001.json, ... and write a manifest."""
+    compact = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    if len(compact) <= max_bytes or not isinstance(obj, list):
+        with open(path, "w") as f:
+            f.write(compact)
+        return [os.path.basename(path)]
+    stem = path[:-5] if path.endswith(".json") else path
+    parts = []
+    chunk = []
+    size = 2
+    for item in obj:
+        cj = json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+        if size + len(cj) + 1 > max_bytes and chunk:
+            name = f"{os.path.basename(stem)}_{len(parts):03d}.json"
+            with open(os.path.join(os.path.dirname(path), name), "w") as f:
+                f.write("[" + ",".join(chunk) + "]")
+            parts.append(name)
+            chunk = []
+            size = 2
+        chunk.append(cj)
+        size += len(cj) + 1
+    if chunk:
+        name = f"{os.path.basename(stem)}_{len(parts):03d}.json"
+        with open(os.path.join(os.path.dirname(path), name), "w") as f:
+            f.write("[" + ",".join(chunk) + "]")
+        parts.append(name)
+    # remove the unsplit file if it exists
+    if os.path.exists(path):
+        os.remove(path)
+    return parts
+
+
 def load(data, name, default):
     path = os.path.join(data, name)
     if not os.path.exists(path):
@@ -160,8 +194,26 @@ def main() -> int:
                                              "startNodeId": a.get("startNodeId")}
                                             for a in c.get("ascendancies", [])]}
                            for c in classes]
+    node_parts = write_json_split(os.path.join(args.out, "tree_nodes.json"),
+                                  tree_out.pop("nodes"))
+    tree_out["tree_nodes_parts"] = node_parts
+    offense_notables = {c: v[:10] for c, v in tree_out.get("notables_by_cat", {}).items()
+                        if c.endswith("damage") or c in ("crit", "ailment", "penetration")}
+    # split big dict-of-lists sections into part files
+    for key in ("by_ascendancy", "notables_by_cat"):
+        section = tree_out.pop(key)
+        parts = {}
+        for sub, lst in section.items():
+            safe = re.sub(r"[^A-Za-z0-9_-]+", "_", sub)
+            parts[sub] = write_json_split(
+                os.path.join(args.out, f"tree_{key}_{safe}.json"), lst)
+        tree_out[key + "_parts"] = parts
+    keystones_list = tree_out.get("keystones", [])
+    kp = write_json_split(os.path.join(args.out, "tree_keystones.json"), keystones_list)
+    tree_out["keystones_parts"] = kp
+    tree_out["keystones"] = []  # contents live in the part files
     with open(os.path.join(args.out, "tree_analysis.json"), "w") as f:
-        json.dump(tree_out, f, ensure_ascii=False)
+        json.dump(tree_out, f, ensure_ascii=False, separators=(",", ":"))
 
     # ---------- gems analysis ----------
     gems_out = {"actives": [], "supports": [], "triggers": [], "counts": {}}
@@ -190,6 +242,13 @@ def main() -> int:
                           "triggers": len(gems_out["triggers"])}
     gems_out["supports_by_elem"] = {
         e: [s["name"] for s in gems_out["supports"] if e in s["elems"]][:40] for e in ELEMS}
+    parts = {}
+    trigger_names = [t["name"] for t in gems_out["triggers"]]
+    for key in ("actives", "supports", "triggers"):
+        parts[key] = write_json_split(os.path.join(args.out, f"gems_{key}.json"),
+                                      gems_out.pop(key))
+    gems_out["parts"] = parts
+    gems_out["trigger_names"] = trigger_names
     with open(os.path.join(args.out, "gems_analysis.json"), "w") as f:
         json.dump(gems_out, f, ensure_ascii=False)
 
@@ -201,11 +260,12 @@ def main() -> int:
         uniq_out.append({"name": u.get("name"), "slot": u.get("slot"),
                          "mods": mods_text[:400], "hints": sorted(set(hints)),
                          "cats": classify(mods_text, MOD_CATS), "source": u.get("source")})
+    parts = write_json_split(os.path.join(args.out, "uniques_list.json"), uniq_out)
     with open(os.path.join(args.out, "uniques_analysis.json"), "w") as f:
-        json.dump({"uniques": uniq_out,
-                   "by_slot": {s: [u["name"] for u in uniq_out if u["slot"] == s]
-                               for s in sorted({u["slot"] for u in uniq_out})}},
-                  f, ensure_ascii=False, indent=1)
+        json.dump({"parts": parts,
+                   "by_slot": {sl: [u["name"] for u in uniq_out if u["slot"] == sl]
+                               for sl in sorted({u["slot"] for u in uniq_out})}},
+                  f, ensure_ascii=False)
 
     # ---------- mods analysis ----------
     mods_out = []
@@ -216,14 +276,15 @@ def main() -> int:
                          "level": m.get("level"), "slots": slots,
                          "cats": classify(m.get("text"), MOD_CATS),
                          "cost": round((m.get("level", 1) ** 1.2) * 100.0 / (sum(w.values()) or 1), 2)})
+    parts = write_json_split(os.path.join(args.out, "mods_list.json"), mods_out)
     with open(os.path.join(args.out, "mods_analysis.json"), "w") as f:
-        json.dump({"mods": mods_out,
+        json.dump({"parts": parts,
                    "top_offense_by_slot": {
                        slot: [m["text"] for m in mods_out
                               if slot in m["slots"] and any(c.startswith("offense") or c in ("crit", "gem_levels", "penetration") for c in m["cats"])
                               and m["level"] >= 70][:12]
                        for slot in sorted({s for m in mods_out for s in m["slots"]})}},
-                  f, ensure_ascii=False, indent=1)
+                  f, ensure_ascii=False)
 
     # ---------- bases analysis ----------
     by_slot = defaultdict(list)
@@ -242,10 +303,9 @@ def main() -> int:
                    "mods": len(mods), "bases": len(bases), "essences": len(essences),
                    "classes": len(classes)},
         "top_keystones": [{"id": k["id"], "name": k["name"], "stats": k["stats"][:2]}
-                          for k in tree_out["keystones"]],
-        "top_notables_offense": {c: v[:10] for c, v in tree_out["notables_by_cat"].items()
-                                 if c.endswith("damage") or c in ("crit", "ailment", "penetration")},
-        "triggers": [t["name"] for t in gems_out["triggers"]],
+                          for k in keystones_list],
+        "top_notables_offense": offense_notables,
+        "triggers": gems_out.get("trigger_names") or [],
         "essences": [{"name": e.get("name"), "mods": str(e.get("mods"))[:150]} for e in essences][:40],
     }
     with open(os.path.join(args.out, "index.json"), "w") as f:
