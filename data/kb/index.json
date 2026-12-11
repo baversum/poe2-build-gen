@@ -1,0 +1,1436 @@
+{
+ "treeVersion": "0_5",
+ "counts": {
+  "nodes": 4914,
+  "gems": 969,
+  "uniques": 423,
+  "mods": 2550,
+  "bases": 1547,
+  "essences": 82,
+  "classes": 8
+ },
+ "top_keystones": [
+  {
+   "id": 11230,
+   "name": "Ritual Cadence",
+   "stats": [
+    "Invocation Skills instead Trigger Spells every 2 seconds",
+    "Invocation Skills cannot gain Energy while Triggering Spells"
+   ]
+  },
+  {
+   "id": 14226,
+   "name": "Dance with Death",
+   "stats": [
+    "25% more Skill Speed while Off Hand is empty and you have",
+    "a One-Handed Martial Weapon equipped in your Main Hand"
+   ]
+  },
+  {
+   "id": 14540,
+   "name": "Unwavering Stance",
+   "stats": [
+    "Cannot be Light Stunned",
+    "Cannot Dodge Roll or Sprint"
+   ]
+  },
+  {
+   "id": 18684,
+   "name": "Avatar of Fire",
+   "stats": [
+    "75% of Damage Converted to Fire Damage",
+    "Deal no Non-Fire Damage"
+   ]
+  },
+  {
+   "id": 19288,
+   "name": "Glancing Blows",
+   "stats": [
+    "Chance to Evade is Unlucky",
+    "Chance to Deflect is Lucky"
+   ]
+  },
+  {
+   "id": 25100,
+   "name": "Oasis",
+   "stats": [
+    "Cannot use Charms",
+    "30% more Recovery from Flasks"
+   ]
+  },
+  {
+   "id": 25520,
+   "name": "Resonance",
+   "stats": [
+    "Gain Power Charges instead of Frenzy Charges",
+    "Gain Frenzy Charges instead of Endurance Charges"
+   ]
+  },
+  {
+   "id": 28492,
+   "name": "Iron Reflexes",
+   "stats": [
+    "Converts all Evasion Rating to Armour"
+   ]
+  },
+  {
+   "id": 32349,
+   "name": "Giant's Blood",
+   "stats": [
+    "You can wield Two-Handed Axes, Maces and Swords in one hand",
+    "Triple Attribute requirements of Martial Weapons"
+   ]
+  },
+  {
+   "id": 33369,
+   "name": "Vaal Pact",
+   "stats": [
+    "50% more amount of Life Leeched",
+    "Leech Life 67% less quickly"
+   ]
+  },
+  {
+   "id": 33404,
+   "name": "Eternal Youth",
+   "stats": [
+    "Life Recharges instead of Energy Shield",
+    "50% less Life Recovery from Flasks"
+   ]
+  },
+  {
+   "id": 33979,
+   "name": "Conduit",
+   "stats": [
+    "If you would gain a Charge, Allies in your Presence gain that Charge instead"
+   ]
+  },
+  {
+   "id": 34497,
+   "name": "Heartstopper",
+   "stats": [
+    "Take 50% less Damage over Time if you've started taking Damage over Time in the past second",
+    "Take 50% more Damage over Time if you haven't started taking Damage over Time in the past second"
+   ]
+  },
+  {
+   "id": 37484,
+   "name": "Primal Hunger",
+   "stats": [
+    "100% more Maximum Rage",
+    "Regenerate 1 Rage per second per 4 Rage spent Recently"
+   ]
+  },
+  {
+   "id": 39935,
+   "name": "Necromantic Talisman",
+   "stats": [
+    "All bonuses from Equipped Amulet apply to your Minions instead of you"
+   ]
+  },
+  {
+   "id": 41861,
+   "name": "Trusted Kinship",
+   "stats": [
+    "You can have two Companions of different types",
+    "30% more Reservation Efficiency of Companion Skills"
+   ]
+  },
+  {
+   "id": 42680,
+   "name": "Blackflame Covenant",
+   "stats": [
+    "Fire Spells Convert 100% of Fire Damage to Chaos Damage",
+    "Chaos Damage from Fire Spells Contributes to Flammability and Ignite Magnitudes"
+   ]
+  },
+  {
+   "id": 44017,
+   "name": "Resolute Technique",
+   "stats": [
+    "Accuracy Rating is Doubled",
+    "Never deal Critical Hits"
+   ]
+  },
+  {
+   "id": 45202,
+   "name": "Ancestral Bond",
+   "stats": [
+    "Your Totem Limit is doubled",
+    "No Charge requirement for placing Totems"
+   ]
+  },
+  {
+   "id": 45918,
+   "name": "Mind Over Matter",
+   "stats": [
+    "All Damage is taken from Mana before Life",
+    "50% less Mana Recovery Rate"
+   ]
+  },
+  {
+   "id": 46742,
+   "name": "Elemental Equilibrium",
+   "stats": [
+    "Create Lightning Infusion Remnants instead of Fire",
+    "Create Cold Infusion Remnants instead of Lightning"
+   ]
+  },
+  {
+   "id": 47759,
+   "name": "Whispers of Doom",
+   "stats": [
+    "You can apply an additional Curse",
+    "Double Activation Delay of Curses"
+   ]
+  },
+  {
+   "id": 49363,
+   "name": "Wildsurge Incantation",
+   "stats": [
+    "Storm and Plant Spells:",
+    "deal 50% more damage"
+   ]
+  },
+  {
+   "id": 49547,
+   "name": "Scarred Faith",
+   "stats": [
+    "5% of Physical Damage prevented Recouped as Energy Shield per enemy Power",
+    "Energy Shield does not Recharge"
+   ]
+  },
+  {
+   "id": 51749,
+   "name": "Blood Magic",
+   "stats": [
+    "You have no Mana",
+    "Skill Mana Costs Converted to Life Costs"
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Zealot's Oath",
+   "stats": [
+    "Excess Life Recovery from Regeneration is applied to Energy Shield",
+    "Energy Shield does not Recharge"
+   ]
+  },
+  {
+   "id": 55048,
+   "name": "Pain Attunement",
+   "stats": [
+    "30% less Critical Damage Bonus when on Full Life",
+    "30% more Critical Damage Bonus when on Low Life"
+   ]
+  },
+  {
+   "id": 56349,
+   "name": "Chaos Inoculation",
+   "stats": [
+    "Maximum Life is 1",
+    "Immune to Chaos Damage and Bleeding"
+   ]
+  },
+  {
+   "id": 56605,
+   "name": "Bulwark",
+   "stats": [
+    "Dodge Roll cannot Avoid Damage",
+    "Take 30% less Damage from Hits while Dodge Rolling"
+   ]
+  },
+  {
+   "id": 57513,
+   "name": "Eldritch Battery",
+   "stats": [
+    "Convert 100% of maximum Energy Shield to maximum Mana",
+    "Mana Costs are Doubled"
+   ]
+  },
+  {
+   "id": 61942,
+   "name": "Lord of the Wilds",
+   "stats": [
+    "You can equip a non-Unique Sceptre while wielding a Talisman",
+    "50% less Spirit"
+   ]
+  },
+  {
+   "id": 64601,
+   "name": "Hollow Palm Technique",
+   "stats": [
+    "Can Attack as though using a Quarterstaff while both of your hand slots are empty",
+    "Unarmed Attacks that would use an Equipped Quarterstaff's damage have:"
+   ]
+  },
+  {
+   "id": 9085,
+   "name": "Crimson Assault",
+   "stats": [
+    "Bleeding you inflict is Aggravated",
+    "Base Bleeding Duration is 1 second"
+   ]
+  }
+ ],
+ "top_notables_offense": {
+  "spell_damage": [
+   {
+    "id": 10029,
+    "name": "Repulsion",
+    "stats": [
+     "Area Skills have 20% chance to Knock Enemies Back on Hit",
+     "20% increased Spell Area Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 10694,
+    "name": "Seething Body",
+    "stats": [
+     "Gain Elemental Archon when you cast a Spell while on High Infernal Flame",
+     "Elemental Archon does not expire while on High Infernal Flame"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 10727,
+    "name": "Emboldening Casts",
+    "stats": [
+     "12% increased Attack Damage for each different Non-Instant Spell you've used in the past 8 seconds"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11838,
+    "name": "Dreamcatcher",
+    "stats": [
+     "25% increased Spell Damage while on Full Energy Shield",
+     "75% increased Energy Shield from Equipped Focus"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13693,
+    "name": "Rhythm of Ice",
+    "stats": [
+     "20% increased Cold Damage",
+     "6% increased Cast Speed per Spell Echoed Recently, up to 30%"
+    ],
+    "asc": null
+   },
+   {
+    "id": 14294,
+    "name": "Sacrificial Blood",
+    "stats": [
+     "15% increased Life Cost of Skills",
+     "40% increased Spell Damage with Spells that cost Life"
+    ],
+    "asc": null
+   },
+   {
+    "id": 16940,
+    "name": "Arcane Nature",
+    "stats": [
+     "12% increased Area of Effect while you have Arcane Surge",
+     "30% increased Spell Damage while you have Arcane Surge"
+    ],
+    "asc": null
+   },
+   {
+    "id": 17254,
+    "name": "Spell Haste",
+    "stats": [
+     "15% increased Evasion Rating",
+     "8% increased Cast Speed"
+    ],
+    "asc": null
+   },
+   {
+    "id": 19044,
+    "name": "Arcane Intensity",
+    "stats": [
+     "3% increased Spell Damage per 100 maximum Mana"
+    ],
+    "asc": null
+   },
+   {
+    "id": 19125,
+    "name": "Potent Incantation",
+    "stats": [
+     "30% increased Spell Damage",
+     "5% reduced Cast Speed"
+    ],
+    "asc": null
+   }
+  ],
+  "crit": [
+   {
+    "id": 10265,
+    "name": "Javelin",
+    "stats": [
+     "40% increased Critical Damage Bonus with Spears"
+    ],
+    "asc": null
+   },
+   {
+    "id": 10398,
+    "name": "Sudden Escalation",
+    "stats": [
+     "16% increased Critical Hit Chance for Spells",
+     "8% increased Cast Speed if you've dealt a Critical Hit Recently"
+    ],
+    "asc": null
+   },
+   {
+    "id": 110,
+    "name": "Internal Layer",
+    "stats": [
+     "Body Armour grants Hits against you have 100% reduced Critical Damage Bonus"
+    ],
+    "asc": "Smith of Kitava"
+   },
+   {
+    "id": 11376,
+    "name": "Necrotic Touch",
+    "stats": [
+     "Minions have 40% increased Critical Hit Chance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11428,
+    "name": "Exhaust All Power",
+    "stats": [
+     "Archon recovery period expires 30% slower",
+     "Archon Buffs also grant 50% increased Critical Damage Bonus"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11526,
+    "name": "Sniper",
+    "stats": [
+     "Arrows gain Critical Hit Chance as they travel farther, up to",
+     "40% increased Critical Hit Chance after 7 metres"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12882,
+    "name": "Tempest Caller",
+    "stats": [
+     "Trigger Elemental Storm on Critical Hit with Spells",
+     "Grants Skill: Elemental Storm"
+    ],
+    "asc": "Stormweaver"
+   },
+   {
+    "id": 12906,
+    "name": "Sitting Duck",
+    "stats": [
+     "35% increased Critical Hit Chance against Immobilised enemies",
+     "Your Hits cannot be Evaded by Pinned Enemies"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13407,
+    "name": "Heartbreaking",
+    "stats": [
+     "25% increased Critical Damage Bonus",
+     "+10 to Strength"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13724,
+    "name": "Deadly Force",
+    "stats": [
+     "15% increased Damage if you've dealt a Critical Hit in the past 8 seconds",
+     "15% increased Critical Hit Chance"
+    ],
+    "asc": null
+   }
+  ],
+  "ailment": [
+   {
+    "id": 10423,
+    "name": "Exposed to the Inferno",
+    "stats": [
+     "Damage Penetrates 18% Fire Resistance",
+     "15% increased Duration of Ailments against Enemies with Exposure"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12611,
+    "name": "Harness the Elements",
+    "stats": [
+     "20% increased Damage for each type of Elemental Ailment on Enemy"
+    ],
+    "asc": null
+   },
+   {
+    "id": 14343,
+    "name": "Deterioration",
+    "stats": [
+     "Damaging Ailments Cannot Be inflicted on you while you already have one",
+     "20% increased Magnitude of Damaging Ailments you inflict"
+    ],
+    "asc": null
+   },
+   {
+    "id": 15644,
+    "name": "Shedding Skin",
+    "stats": [
+     "40% increased Elemental Ailment Threshold",
+     "10% reduced Duration of Ailments on You"
+    ],
+    "asc": null
+   },
+   {
+    "id": 17229,
+    "name": "Silent Guardian",
+    "stats": [
+     "Minions have +20% to all Elemental Resistances",
+     "20% increased Elemental Ailment Threshold"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18465,
+    "name": "Cruel Fate",
+    "stats": [
+     "20% increased Critical Damage Bonus",
+     "20% increased Magnitude of Non-Damaging Ailments you inflict with Critical Hits"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18496,
+    "name": "Lasting Trauma",
+    "stats": [
+     "5% reduced Attack Speed",
+     "30% increased Magnitude of Ailments you inflict"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18826,
+    "name": "Inner Turmoil",
+    "stats": [
+     "Gain 1 Volatility on inflicting an Elemental Ailment",
+     "Take no Damage from Volatility"
+    ],
+    "asc": "Acolyte of Chayula"
+   },
+   {
+    "id": 19546,
+    "name": "Favourable Odds",
+    "stats": [
+     "30% increased Block chance while Surrounded",
+     "10% increased Deflection Rating while Surrounded"
+    ],
+    "asc": null
+   },
+   {
+    "id": 22864,
+    "name": "Tainted Strike",
+    "stats": [
+     "20% increased Critical Hit Chance for Attacks",
+     "30% increased Magnitude of Non-Damaging Ailments you inflict with Critical Hits"
+    ],
+    "asc": null
+   }
+  ],
+  "penetration": [
+   {
+    "id": 10423,
+    "name": "Exposed to the Inferno",
+    "stats": [
+     "Damage Penetrates 18% Fire Resistance",
+     "15% increased Duration of Ailments against Enemies with Exposure"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12337,
+    "name": "Flash Storm",
+    "stats": [
+     "30% increased chance to Shock",
+     "Damage Penetrates 15% Lightning Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 17260,
+    "name": "Piercing Claw",
+    "stats": [
+     "Damage Penetrates 15% of Enemy Elemental Resistances while Shapeshifted"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18081,
+    "name": "Call Upon the Deep",
+    "stats": [
+     "Damage Penetrates 20% Elemental Resistances for each time you've used a Skill that Requires Glory in the past 6 seconds"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18086,
+    "name": "Breath of Ice",
+    "stats": [
+     "Damage Penetrates 15% Cold Resistance",
+     "+10 to Intelligence"
+    ],
+    "asc": null
+   },
+   {
+    "id": 19715,
+    "name": "Cremation",
+    "stats": [
+     "Damage Penetrates 18% Fire Resistance",
+     "Gain 6% of Elemental Damage as Extra Fire Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 24655,
+    "name": "Breath of Fire",
+    "stats": [
+     "Damage Penetrates 15% Fire Resistance",
+     "+10 to Strength"
+    ],
+    "asc": null
+   },
+   {
+    "id": 336,
+    "name": "Storm Swell",
+    "stats": [
+     "Damage Penetrates 15% Cold Resistance",
+     "Damage Penetrates 8% Lightning Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 38535,
+    "name": "Stormcharged",
+    "stats": [
+     "Damage Penetrates 8% of Enemy Elemental Resistances",
+     "5% increased Attack and Cast Speed with Elemental Skills"
+    ],
+    "asc": null
+   },
+   {
+    "id": 3985,
+    "name": "Forces of Nature",
+    "stats": [
+     "Attack Damage Penetrates 15% of Enemy Elemental Resistances"
+    ],
+    "asc": null
+   }
+  ],
+  "attack_damage": [
+   {
+    "id": 10602,
+    "name": "Reaving",
+    "stats": [
+     "8% increased Attack Speed with One Handed Weapons",
+     "+15 to Dexterity"
+    ],
+    "asc": null
+   },
+   {
+    "id": 10727,
+    "name": "Emboldening Casts",
+    "stats": [
+     "12% increased Attack Damage for each different Non-Instant Spell you've used in the past 8 seconds"
+    ],
+    "asc": null
+   },
+   {
+    "id": 10772,
+    "name": "Bloodthirsty",
+    "stats": [
+     "20% increased Damage while Leeching",
+     "10% increased Attack Speed while Leeching"
+    ],
+    "asc": null
+   },
+   {
+    "id": 10774,
+    "name": "Unyielding",
+    "stats": [
+     "15% increased Attack Speed if you've been Hit Recently",
+     "8% reduced Slowing Potency of Debuffs on You"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11826,
+    "name": "Heavy Ammunition",
+    "stats": [
+     "5% reduced Attack Speed",
+     "40% increased Projectile Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12822,
+    "name": "Adaptable Assault",
+    "stats": [
+     "+0.4 metres to Melee Strike Range if you've dealt a Projectile Attack Hit in the past eight seconds",
+     "Projectiles have 25% chance to Fork if you've dealt a Melee Hit in the past eight seconds"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13738,
+    "name": "Lightning Quick",
+    "stats": [
+     "14% increased Lightning Damage",
+     "8% increased Attack and Cast Speed with Lightning Skills"
+    ],
+    "asc": null
+   },
+   {
+    "id": 1420,
+    "name": "Dizzying Sweep",
+    "stats": [
+     "15% increased Attack Area Damage",
+     "10% increased Area of Effect for Attacks"
+    ],
+    "asc": null
+   },
+   {
+    "id": 15606,
+    "name": "Thrill of the Fight",
+    "stats": [
+     "Consuming Glory grants you 3% increased Attack damage per Glory consumed for 6 seconds, up to 60%"
+    ],
+    "asc": null
+   },
+   {
+    "id": 16249,
+    "name": "Watch How I Do It",
+    "stats": [
+     "Allies in your Presence gain added Attack Damage equal",
+     "to 25% of your main hand Weapon's damage"
+    ],
+    "asc": "Tactician"
+   }
+  ],
+  "physical_damage": [
+   {
+    "id": 10873,
+    "name": "Bestial Rage",
+    "stats": [
+     "Gain 1 Rage on Melee Hit",
+     "Every 10 Rage also grants 12% increased Physical Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11392,
+    "name": "Molten Being",
+    "stats": [
+     "Gain 5% of Damage as Extra Fire Damage",
+     "5% of Physical Damage taken as Fire Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12940,
+    "name": "Cower Before the First Ones",
+    "stats": [
+     "30% increased Fire Damage",
+     "30% increased Cold Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 15443,
+    "name": "Endured Suffering",
+    "stats": [
+     "10% of Physical Damage taken Recouped as Life",
+     "20% increased Physical Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 17894,
+    "name": "Her Final Bite",
+    "stats": [
+     "20% increased Physical Damage with Bows",
+     "Bow Attacks have Culling Strike"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18348,
+    "name": "Altered Flesh",
+    "stats": [
+     "20% of Physical Damage taken as Chaos Damage",
+     "20% of Lightning Damage taken as Fire Damage"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 19644,
+    "name": "Left Hand of Darkness",
+    "stats": [
+     "Minions have 20% additional Physical Damage Reduction",
+     "Minions have +23% to Chaos Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 20511,
+    "name": "Cremating Cries",
+    "stats": [
+     "Empowered Attacks Gain 15% of Physical Damage as Extra Fire damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 23738,
+    "name": "Madness in the Bones",
+    "stats": [
+     "Gain 8% of Physical Damage as extra Chaos Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 24438,
+    "name": "Hardened Wood",
+    "stats": [
+     "Totems gain +20% to all Elemental Resistances",
+     "Totems have 20% additional Physical Damage Reduction"
+    ],
+    "asc": null
+   }
+  ],
+  "chaos_damage": [
+   {
+    "id": 11160,
+    "name": "Relinquish Your Life",
+    "stats": [
+     "53% increased Life Cost of Skills",
+     "Gain 21% of Damage as Extra Chaos Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12940,
+    "name": "Cower Before the First Ones",
+    "stats": [
+     "30% increased Fire Damage",
+     "30% increased Cold Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13844,
+    "name": "Growing Peril",
+    "stats": [
+     "1% increased Chaos Damage over Time per Volatility"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18348,
+    "name": "Altered Flesh",
+    "stats": [
+     "20% of Physical Damage taken as Chaos Damage",
+     "20% of Lightning Damage taken as Fire Damage"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 19644,
+    "name": "Left Hand of Darkness",
+    "stats": [
+     "Minions have 20% additional Physical Damage Reduction",
+     "Minions have +23% to Chaos Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 2138,
+    "name": "Spiral into Insanity",
+    "stats": [
+     "29% increased Chaos Damage",
+     "20% increased Armour, Evasion and Energy Shield"
+    ],
+    "asc": null
+   },
+   {
+    "id": 23352,
+    "name": "Rupture the Soul",
+    "stats": [
+     "Cursed Enemies killed by you, or by Allies in your Presence, have a 33% chance to explode, dealing a quarter of their maximum Life as Chaos damage"
+    ],
+    "asc": "Lich"
+   },
+   {
+    "id": 23738,
+    "name": "Madness in the Bones",
+    "stats": [
+     "Gain 8% of Physical Damage as extra Chaos Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 25781,
+    "name": "Sap of Nightmares",
+    "stats": [
+     "Leech recovers based on Chaos Damage as well as Physical Damage"
+    ],
+    "asc": "Acolyte of Chayula"
+   },
+   {
+    "id": 30720,
+    "name": "Entropic Incarnation",
+    "stats": [
+     "Minions have +13% to Chaos Resistance",
+     "Minions gain 10% of Physical Damage as Chaos Damage"
+    ],
+    "asc": null
+   }
+  ],
+  "fire_damage": [
+   {
+    "id": 11366,
+    "name": "Volcanic Skin",
+    "stats": [
+     "Gain 8% of Damage as Extra Fire Damage",
+     "+20% to Fire Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 11392,
+    "name": "Molten Being",
+    "stats": [
+     "Gain 5% of Damage as Extra Fire Damage",
+     "5% of Physical Damage taken as Fire Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 12940,
+    "name": "Cower Before the First Ones",
+    "stats": [
+     "30% increased Fire Damage",
+     "30% increased Cold Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13174,
+    "name": "Pyromantic Pact",
+    "stats": [
+     "Maximum Mana is replaced by twice as much Maximum Infernal Flame",
+     "Gain Infernal Flame instead of spending Mana for Skill costs"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 14265,
+    "name": "Pyromancer",
+    "stats": [
+     "20% increased Fire Damage",
+     "10% increased Cast Speed while Ignited"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18348,
+    "name": "Altered Flesh",
+    "stats": [
+     "20% of Physical Damage taken as Chaos Damage",
+     "20% of Lightning Damage taken as Fire Damage"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 19715,
+    "name": "Cremation",
+    "stats": [
+     "Damage Penetrates 18% Fire Resistance",
+     "Gain 6% of Elemental Damage as Extra Fire Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 20511,
+    "name": "Cremating Cries",
+    "stats": [
+     "Empowered Attacks Gain 15% of Physical Damage as Extra Fire damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 21206,
+    "name": "Explosive Impact",
+    "stats": [
+     "15% increased Area of Effect",
+     "Burning Enemies you kill have a 5% chance to Explode, dealing a"
+    ],
+    "asc": null
+   },
+   {
+    "id": 24655,
+    "name": "Breath of Fire",
+    "stats": [
+     "Damage Penetrates 15% Fire Resistance",
+     "+10 to Strength"
+    ],
+    "asc": null
+   }
+  ],
+  "cold_damage": [
+   {
+    "id": 12940,
+    "name": "Cower Before the First Ones",
+    "stats": [
+     "30% increased Fire Damage",
+     "30% increased Cold Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13693,
+    "name": "Rhythm of Ice",
+    "stats": [
+     "20% increased Cold Damage",
+     "6% increased Cast Speed per Spell Echoed Recently, up to 30%"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18348,
+    "name": "Altered Flesh",
+    "stats": [
+     "20% of Physical Damage taken as Chaos Damage",
+     "20% of Lightning Damage taken as Fire Damage"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 20289,
+    "name": "Frozen Claw",
+    "stats": [
+     "Gain 8% of Damage as Extra Cold Damage while Shapeshifted"
+    ],
+    "asc": null
+   },
+   {
+    "id": 23587,
+    "name": "I am the Blizzard...",
+    "stats": [
+     "Gain 10% of Damage as Extra Cold Damage",
+     "On Freezing Enemies create Chilled Ground"
+    ],
+    "asc": "Invoker"
+   },
+   {
+    "id": 23907,
+    "name": "Ice Storm",
+    "stats": [
+     "15% reduced Effect of Chill on you",
+     "Gain 6% of Cold damage as Extra Lightning damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 24721,
+    "name": "Brain Freeze",
+    "stats": [
+     "20% increased Cold Damage",
+     "Enemies Frozen by you have -8% to Cold Resistance"
+    ],
+    "asc": null
+   },
+   {
+    "id": 26518,
+    "name": "Cold Nature",
+    "stats": [
+     "25% increased Cold Damage",
+     "15% increased Chill Duration on Enemies"
+    ],
+    "asc": null
+   },
+   {
+    "id": 28044,
+    "name": "Coming Calamity",
+    "stats": [
+     "40% increased Cold Damage while affected by Herald of Ice",
+     "40% increased Fire Damage while affected by Herald of Ash"
+    ],
+    "asc": null
+   },
+   {
+    "id": 32683,
+    "name": "Essence of the Mountain",
+    "stats": [
+     "Gain 5% of Damage as Extra Cold Damage",
+     "20% increased Freeze Buildup"
+    ],
+    "asc": null
+   }
+  ],
+  "lightning_damage": [
+   {
+    "id": 12940,
+    "name": "Cower Before the First Ones",
+    "stats": [
+     "30% increased Fire Damage",
+     "30% increased Cold Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13515,
+    "name": "Stormwalker",
+    "stats": [
+     "Gain 15% of Damage as Extra Lightning Damage while on Shocked Ground",
+     "40% reduced effect of Shock on you"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13738,
+    "name": "Lightning Quick",
+    "stats": [
+     "14% increased Lightning Damage",
+     "8% increased Attack and Cast Speed with Lightning Skills"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18348,
+    "name": "Altered Flesh",
+    "stats": [
+     "20% of Physical Damage taken as Chaos Damage",
+     "20% of Lightning Damage taken as Fire Damage"
+    ],
+    "asc": "Infernalist"
+   },
+   {
+    "id": 22726,
+    "name": "Storm's Rebuke",
+    "stats": [
+     "Fully Broken Armour you inflict also increases Cold and Lightning Damage Taken from Hits"
+    ],
+    "asc": null
+   },
+   {
+    "id": 23907,
+    "name": "Ice Storm",
+    "stats": [
+     "15% reduced Effect of Chill on you",
+     "Gain 6% of Cold damage as Extra Lightning damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 26291,
+    "name": "Electrifying Nature",
+    "stats": [
+     "25% increased Lightning Damage",
+     "15% increased Shock Duration"
+    ],
+    "asc": null
+   },
+   {
+    "id": 28044,
+    "name": "Coming Calamity",
+    "stats": [
+     "40% increased Cold Damage while affected by Herald of Ice",
+     "40% increased Fire Damage while affected by Herald of Ash"
+    ],
+    "asc": null
+   },
+   {
+    "id": 28975,
+    "name": "Pure Power",
+    "stats": [
+     "10% more Maximum Lightning Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 30546,
+    "name": "Electrified Claw",
+    "stats": [
+     "Gain 8% of Damage as Extra Lightning Damage while Shapeshifted"
+    ],
+    "asc": null
+   }
+  ],
+  "elemental_damage": [
+   {
+    "id": 13542,
+    "name": "Loose Flesh",
+    "stats": [
+     "20% of Elemental Damage taken Recouped as Life"
+    ],
+    "asc": null
+   },
+   {
+    "id": 13772,
+    "name": "Flowing Metal",
+    "stats": [
+     "Body Armour grants +50% of Armour also applies to Elemental Damage"
+    ],
+    "asc": "Smith of Kitava"
+   },
+   {
+    "id": 15825,
+    "name": "Bhatair's Storm",
+    "stats": [
+     "+12% of Armour also applies to Elemental Damage",
+     "8% faster start of Energy Shield Recharge"
+    ],
+    "asc": null
+   },
+   {
+    "id": 1603,
+    "name": "Storm Driven",
+    "stats": [
+     "15% of Elemental Damage taken Recouped as Energy Shield"
+    ],
+    "asc": null
+   },
+   {
+    "id": 18157,
+    "name": "Tempered Defences",
+    "stats": [
+     "25% increased Armour",
+     "+15% of Armour also applies to Elemental Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 1861,
+    "name": "Knight of Tarcus",
+    "stats": [
+     "+20% of Armour also applies to Elemental Damage",
+     "30% increased Presence Area of Effect"
+    ],
+    "asc": null
+   },
+   {
+    "id": 19715,
+    "name": "Cremation",
+    "stats": [
+     "Damage Penetrates 18% Fire Resistance",
+     "Gain 6% of Elemental Damage as Extra Fire Damage"
+    ],
+    "asc": null
+   },
+   {
+    "id": 21213,
+    "name": "Cirel of Tarth's Light",
+    "stats": [
+     "+10% of Armour also applies to Elemental Damage",
+     "10% faster start of Energy Shield Recharge"
+    ],
+    "asc": null
+   },
+   {
+    "id": 26104,
+    "name": "Spirit of the Wyvern",
+    "stats": [
+     "20% increased Accuracy Rating while Shapeshifted",
+     "25% increased Elemental Damage while Shapeshifted"
+    ],
+    "asc": null
+   },
+   {
+    "id": 26282,
+    "name": "Blood Barbs",
+    "stats": [
+     "Elemental Damage also Contributes to Bleeding Magnitude",
+     "Bleeding you inflict on Cursed targets is Aggravated"
+    ],
+    "asc": "Blood Mage"
+   }
+  ]
+ },
+ "triggers": [
+  "Cast on Block",
+  "Cast on Charm Use",
+  "Cast on Critical",
+  "Cast on Dodge",
+  "Cast on Elemental Ailment",
+  "Cast on Melee Kill",
+  "Cast on Melee Stun",
+  "Cast on Minion Death"
+ ],
+ "essences": [
+  {
+   "name": "Essence of Abrasion",
+   "mods": "{'Bow': 'LocalAddedPhysicalDamage5', 'Crossbow': 'LocalAddedPhysicalDamageTwoHand5', 'Dagger': 'LocalAddedPhysicalDamage5', 'Flail': 'LocalAddedPhysic"
+  },
+  {
+   "name": "Essence of Alacrity",
+   "mods": "{'Focus': 'IncreasedCastSpeed3', 'Staff': 'IncreasedCastSpeedTwoHand3', 'Wand': 'IncreasedCastSpeed3'}"
+  },
+  {
+   "name": "Essence of Battle",
+   "mods": "{'Bow': 'LocalIncreasedAccuracy5', 'Crossbow': 'LocalIncreasedAccuracy5', 'Dagger': 'LocalIncreasedAccuracy5', 'Flail': 'LocalIncreasedAccuracy5', 'On"
+  },
+  {
+   "name": "Essence of Command",
+   "mods": "{'Sceptre': 'NearbyAlliesAllDamage4'}"
+  },
+  {
+   "name": "Essence of Delirium",
+   "mods": "{'Body Armour': 'EssenceGrantedPassive'}"
+  },
+  {
+   "name": "Essence of Electricity",
+   "mods": "{'Bow': 'LocalAddedLightningDamage5', 'Crossbow': 'LocalAddedLightningDamageTwoHand5', 'Dagger': 'LocalAddedLightningDamage5', 'Flail': 'LocalAddedLig"
+  },
+  {
+   "name": "Essence of Enhancement",
+   "mods": "{'Body Armour': 'EssenceDisplayDefences2', 'Boots': 'EssenceDisplayDefences2', 'Buckler': 'EssenceDisplayDefences2', 'Focus': 'EssenceDisplayDefences2"
+  },
+  {
+   "name": "Essence of Flames",
+   "mods": "{'Bow': 'LocalAddedFireDamage5', 'Crossbow': 'LocalAddedFireDamageTwoHand5', 'Dagger': 'LocalAddedFireDamage5', 'Flail': 'LocalAddedFireDamage5', 'One"
+  },
+  {
+   "name": "Essence of Grounding",
+   "mods": "{'Amulet': 'LightningResist4', 'Belt': 'LightningResist4', 'Body Armour': 'LightningResist4', 'Boots': 'LightningResist4', 'Buckler': 'LightningResist"
+  },
+  {
+   "name": "Essence of Haste",
+   "mods": "{'Bow': 'LocalIncreasedAttackSpeed3', 'Crossbow': 'LocalIncreasedAttackSpeed3', 'Dagger': 'LocalIncreasedAttackSpeed5', 'Flail': 'LocalIncreasedAttack"
+  },
+  {
+   "name": "Essence of Horror",
+   "mods": "{'Boots': 'EssenceLocalRuneAndSoulCoreEffect1', 'Gloves': 'EssenceLocalRuneAndSoulCoreEffect1'}"
+  },
+  {
+   "name": "Essence of Hysteria",
+   "mods": "{'Amulet': 'DamageTakenGainedAsLife4_', 'Belt': 'StunThreshold10', 'Body Armour': 'AttackerTakesDamage6', 'Boots': 'MovementVelocity5', 'Buckler': 'Lo"
+  },
+  {
+   "name": "Essence of Ice",
+   "mods": "{'Bow': 'LocalAddedColdDamage5', 'Crossbow': 'LocalAddedColdDamageTwoHand5', 'Dagger': 'LocalAddedColdDamage5', 'Flail': 'LocalAddedColdDamage5', 'One"
+  },
+  {
+   "name": "Essence of Insanity",
+   "mods": "{'Belt': 'EssenceCorruptForTwoEnchantments1'}"
+  },
+  {
+   "name": "Essence of Insulation",
+   "mods": "{'Amulet': 'FireResist4', 'Belt': 'FireResist4', 'Body Armour': 'FireResist4', 'Boots': 'FireResist4', 'Buckler': 'FireResist4', 'Focus': 'FireResist4"
+  },
+  {
+   "name": "Essence of Opulence",
+   "mods": "{'Amulet': 'ItemFoundRarityIncrease2', 'Boots': 'ItemFoundRarityIncrease2', 'Gloves': 'ItemFoundRarityIncrease2', 'Helmet': 'ItemFoundRarityIncrease2'"
+  },
+  {
+   "name": "Essence of Ruin",
+   "mods": "{'Amulet': 'ChaosResist2', 'Belt': 'ChaosResist2', 'Body Armour': 'ChaosResist2', 'Boots': 'ChaosResist2', 'Buckler': 'ChaosResist2', 'Focus': 'ChaosR"
+  },
+  {
+   "name": "Essence of Seeking",
+   "mods": "{'Bow': 'LocalCriticalStrikeChance3', 'Crossbow': 'LocalCriticalStrikeChance3', 'Dagger': 'LocalCriticalStrikeChance3', 'Flail': 'LocalCriticalStrikeC"
+  },
+  {
+   "name": "Essence of Sorcery",
+   "mods": "{'Focus': 'SpellDamageOnWeapon4', 'Staff': 'SpellDamageOnTwoHandWeapon4', 'Wand': 'SpellDamageOnWeapon4'}"
+  },
+  {
+   "name": "Essence of Thawing",
+   "mods": "{'Amulet': 'ColdResist4', 'Belt': 'ColdResist4', 'Body Armour': 'ColdResist4', 'Boots': 'ColdResist4', 'Buckler': 'ColdResist4', 'Focus': 'ColdResist4"
+  },
+  {
+   "name": "Essence of the Abyss",
+   "mods": "[]"
+  },
+  {
+   "name": "Essence of the Body",
+   "mods": "{'Amulet': 'IncreasedLife6', 'Belt': 'IncreasedLife7', 'Body Armour': 'IncreasedLife7', 'Boots': 'IncreasedLife6', 'Buckler': 'IncreasedLife7', 'Glove"
+  },
+  {
+   "name": "Essence of the Breach",
+   "mods": "{'Amulet': 'EssenceBreach', 'Ring': 'EssenceBreach'}"
+  },
+  {
+   "name": "Essence of the Infinite",
+   "mods": "{'Amulet': 'EssenceDisplayAttributes2', 'Belt': 'EssenceDisplayAttributes2', 'Body Armour': 'EssenceDisplayAttributes2', 'Boots': 'EssenceDisplayAttri"
+  },
+  {
+   "name": "Essence of the Mind",
+   "mods": "{'Amulet': 'IncreasedMana7', 'Belt': 'IncreasedMana6', 'Boots': 'IncreasedMana6', 'Gloves': 'IncreasedMana6', 'Helmet': 'IncreasedMana6', 'Ring': 'Inc"
+  },
+  {
+   "name": "Greater Essence of Abrasion",
+   "mods": "{'Bow': 'LocalAddedPhysicalDamage7', 'Crossbow': 'LocalAddedPhysicalDamageTwoHand7', 'Dagger': 'LocalAddedPhysicalDamage7', 'Flail': 'LocalAddedPhysic"
+  },
+  {
+   "name": "Greater Essence of Alacrity",
+   "mods": "{'Focus': 'IncreasedCastSpeed5', 'Staff': 'IncreasedCastSpeedTwoHand5', 'Wand': 'IncreasedCastSpeed5'}"
+  },
+  {
+   "name": "Greater Essence of Battle",
+   "mods": "{'Bow': 'IncreasedAccuracy7', 'Crossbow': 'IncreasedAccuracy7', 'Dagger': 'IncreasedAccuracy7', 'Flail': 'IncreasedAccuracy7', 'Gloves': 'IncreasedAcc"
+  },
+  {
+   "name": "Greater Essence of Command",
+   "mods": "{'Sceptre': 'NearbyAlliesAllDamage6'}"
+  },
+  {
+   "name": "Greater Essence of Electricity",
+   "mods": "{'Bow': 'LocalAddedLightningDamage7', 'Crossbow': 'LocalAddedLightningDamageTwoHand7', 'Dagger': 'LocalAddedLightningDamage7', 'Flail': 'LocalAddedLig"
+  },
+  {
+   "name": "Greater Essence of Enhancement",
+   "mods": "{'Body Armour': 'EssenceDisplayDefences3', 'Boots': 'EssenceDisplayDefences3', 'Buckler': 'EssenceDisplayDefences3', 'Focus': 'EssenceDisplayDefences3"
+  },
+  {
+   "name": "Greater Essence of Flames",
+   "mods": "{'Bow': 'LocalAddedFireDamage7', 'Crossbow': 'LocalAddedFireDamageTwoHand7', 'Dagger': 'LocalAddedFireDamage7', 'Flail': 'LocalAddedFireDamage7', 'One"
+  },
+  {
+   "name": "Greater Essence of Grounding",
+   "mods": "{'Amulet': 'LightningResist6', 'Belt': 'LightningResist6', 'Body Armour': 'LightningResist6', 'Boots': 'LightningResist6', 'Buckler': 'LightningResist"
+  },
+  {
+   "name": "Greater Essence of Haste",
+   "mods": "{'Bow': 'LocalIncreasedAttackSpeed4', 'Crossbow': 'LocalIncreasedAttackSpeed4', 'Dagger': 'LocalIncreasedAttackSpeed7', 'Flail': 'LocalIncreasedAttack"
+  },
+  {
+   "name": "Greater Essence of Ice",
+   "mods": "{'Bow': 'LocalAddedColdDamage7', 'Crossbow': 'LocalAddedColdDamageTwoHand7', 'Dagger': 'LocalAddedColdDamage7', 'Flail': 'LocalAddedColdDamage7', 'One"
+  },
+  {
+   "name": "Greater Essence of Insulation",
+   "mods": "{'Amulet': 'FireResist6', 'Belt': 'FireResist6', 'Body Armour': 'FireResist6', 'Boots': 'FireResist6', 'Buckler': 'FireResist6', 'Focus': 'FireResist6"
+  },
+  {
+   "name": "Greater Essence of Opulence",
+   "mods": "{'Amulet': 'ItemFoundRarityIncrease3', 'Boots': 'ItemFoundRarityIncrease3', 'Gloves': 'ItemFoundRarityIncrease3', 'Helmet': 'ItemFoundRarityIncrease3'"
+  },
+  {
+   "name": "Greater Essence of Ruin",
+   "mods": "{'Amulet': 'ChaosResist4', 'Belt': 'ChaosResist4', 'Body Armour': 'ChaosResist4', 'Boots': 'ChaosResist4', 'Buckler': 'ChaosResist4', 'Focus': 'ChaosR"
+  },
+  {
+   "name": "Greater Essence of Seeking",
+   "mods": "{'Bow': 'LocalCriticalStrikeChance4', 'Crossbow': 'LocalCriticalStrikeChance4', 'Dagger': 'LocalCriticalStrikeChance4', 'Flail': 'LocalCriticalStrikeC"
+  },
+  {
+   "name": "Greater Essence of Sorcery",
+   "mods": "{'Focus': 'SpellDamageOnWeapon6', 'Staff': 'SpellDamageOnTwoHandWeapon6', 'Wand': 'SpellDamageOnWeapon6'}"
+  }
+ ]
+}

@@ -352,3 +352,22 @@ with uniques, next step.
 - report.py: "Combos & mécaniques" table per build (matched to archetype).
 - Verified via API: mode skill LW -> Witch/Infernalist 19.7k DPS with
   Supercritical/Pinpoint Critical picked (KB boost), combos section in report.
+
+## 2026-12-11 — full knowledge base (data/kb/), regenerable each patch
+
+`tools/build_kb.py` analyzes the raw dump (dump_data.lua output) into data/kb/:
+- tree_analysis.json: all 4914 nodes classified (offense per element/kind, ailments,
+  crit, pen, defense, mana, speed, cooldown, charges, minion...), 33 keystones,
+  notables by category, per-ascendancy node lists, class/ascendancy starts.
+- gems_analysis.json: 969 gems = 394 actives / 557 supports / 8 triggers
+  (Cast on X), each with role, element, tags, req_level, family, quality, desc, cats.
+- uniques_analysis.json: 423 uniques with slot, mods, hints (element/kind/warp/ring...),
+  offense/defense cats, farm source; by_slot index.
+- mods_analysis.json: 2550 mods with slot eligibility (weightKeys), tiers, group,
+  cats, craft cost; top offense mods per slot (ilvl>=70).
+- bases_analysis.json: best bases per type per slot.
+- index.json: counts, top keystones, top offense notables, triggers, essences.
+
+Patch update procedure: update PoB2 dev clone (git pull), re-run dump_data.lua into
+$RUNTIME_DIR/data, then `python3 tools/build_kb.py --data $RUNTIME_DIR/data`
+(setup_runtime.sh now chains this automatically). Commit data/kb/ with the patch note.

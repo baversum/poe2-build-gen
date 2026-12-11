@@ -59,5 +59,13 @@ if [ ! -f "$RUNTIME_DIR/data/tree.json" ]; then
     "$RUNTIME_DIR/luajit/bin/luajit" "$HERE/dump_data.lua" x "$RUNTIME_DIR/data" ) >/dev/null 2>&1
 fi
 
+# --- knowledge base (analyzed tree/gems/uniques/mods/bases -> data/kb/) ---
+# Re-run after each game patch: rm -rf "$RUNTIME_DIR/data" then re-run this script,
+# then `python3 tools/build_kb.py --data "$RUNTIME_DIR/data"` refreshes data/kb/.
+if [ -f "$RUNTIME_DIR/data/tree.json" ]; then
+  echo ">> building knowledge base (data/kb)"
+  python3 "$HERE/build_kb.py" --data "$RUNTIME_DIR/data" --out "$HERE/../data/kb" || true
+fi
+
 echo ">> runtime ready in $RUNTIME_DIR"
 echo "   export RUNTIME_DIR=$RUNTIME_DIR"

@@ -1,0 +1,576 @@
+{
+ "by_type": {
+  "Amulet": [
+   {
+    "name": "Absent Amulet",
+    "req": 50
+   },
+   {
+    "name": "Lament Amulet",
+    "req": 42
+   },
+   {
+    "name": "Portent Amulet",
+    "req": 42
+   },
+   {
+    "name": "Corona Amulet",
+    "req": 40
+   },
+   {
+    "name": "Gold Amulet",
+    "req": 35
+   }
+  ],
+  "Belt": [
+   {
+    "name": "Fine Belt",
+    "req": 62
+   },
+   {
+    "name": "Utility Belt",
+    "req": 55
+   },
+   {
+    "name": "Heavy Belt",
+    "req": 50
+   },
+   {
+    "name": "Runemastered Heavy Belt",
+    "req": 50
+   },
+   {
+    "name": "Runemastered Heavy Belt",
+    "req": 50
+   }
+  ],
+  "Body Armour": [
+   {
+    "name": "Ancient Mail",
+    "req": 70
+   },
+   {
+    "name": "Conjurer Mantle",
+    "req": 70
+   },
+   {
+    "name": "Flowing Raiment",
+    "req": 70
+   },
+   {
+    "name": "Ornate Plate",
+    "req": 70
+   },
+   {
+    "name": "Primal Markings",
+    "req": 70
+   }
+  ],
+  "Boots": [
+   {
+    "name": "Apostle Leggings",
+    "req": 70
+   },
+   {
+    "name": "Cavalry Boots",
+    "req": 70
+   },
+   {
+    "name": "Charmed Shoes",
+    "req": 70
+   },
+   {
+    "name": "Luxurious Slippers",
+    "req": 70
+   },
+   {
+    "name": "Noble Sabatons",
+    "req": 70
+   }
+  ],
+  "Bow": [
+   {
+    "name": "Heartwood Shortbow",
+    "req": 67
+   },
+   {
+    "name": "Ironwood Shortbow",
+    "req": 67
+   },
+   {
+    "name": "Heavy Bow",
+    "req": 65
+   },
+   {
+    "name": "Militant Bow",
+    "req": 62
+   },
+   {
+    "name": "Adherent Bow",
+    "req": 59
+   }
+  ],
+  "Charm": [
+   {
+    "name": "Golden Charm",
+    "req": 50
+   },
+   {
+    "name": "Amethyst Charm",
+    "req": 40
+   },
+   {
+    "name": "Cleansing Charm",
+    "req": 40
+   },
+   {
+    "name": "Dousing Charm",
+    "req": 32
+   },
+   {
+    "name": "Grounding Charm",
+    "req": 32
+   }
+  ],
+  "Claw": [
+   {
+    "name": "Talon Claw",
+    "req": 65
+   },
+   {
+    "name": "Piercing Claw",
+    "req": 55
+   },
+   {
+    "name": "Armoured Claw",
+    "req": 52
+   },
+   {
+    "name": "Sharktooth Claw",
+    "req": 49
+   },
+   {
+    "name": "Razorglass Claw",
+    "req": 45
+   }
+  ],
+  "Crossbow": [
+   {
+    "name": "Stout Crossbow",
+    "req": 67
+   },
+   {
+    "name": "Esoteric Crossbow",
+    "req": 65
+   },
+   {
+    "name": "Runemastered Dyad Crossbow",
+    "req": 65
+   },
+   {
+    "name": "Trarthan Cannon",
+    "req": 65
+   },
+   {
+    "name": "Bleak Crossbow",
+    "req": 62
+   }
+  ],
+  "Dagger": [
+   {
+    "name": "Cinquedea",
+    "req": 65
+   },
+   {
+    "name": "Arcane Dirk",
+    "req": 56
+   },
+   {
+    "name": "Parrying Dagger",
+    "req": 52
+   },
+   {
+    "name": "Kris Knife",
+    "req": 49
+   },
+   {
+    "name": "Mail Breaker",
+    "req": 45
+   }
+  ],
+  "Flail": [
+   {
+    "name": "Abyssal Flail",
+    "req": 65
+   },
+   {
+    "name": "Great Flail",
+    "req": 58
+   },
+   {
+    "name": "Tearing Flail",
+    "req": 52
+   },
+   {
+    "name": "Icicle Flail",
+    "req": 47
+   },
+   {
+    "name": "Guarded Flail",
+    "req": 45
+   }
+  ],
+  "Flask": [
+   {
+    "name": "Ultimate Life Flask",
+    "req": 60
+   },
+   {
+    "name": "Ultimate Mana Flask",
+    "req": 60
+   },
+   {
+    "name": "Transcendent Life Flask",
+    "req": 50
+   },
+   {
+    "name": "Transcendent Mana Flask",
+    "req": 50
+   },
+   {
+    "name": "Gargantuan Life Flask",
+    "req": 40
+   }
+  ],
+  "Gloves": [
+   {
+    "name": "Ancient Cuffs",
+    "req": 70
+   },
+   {
+    "name": "Ancient Gauntlets",
+    "req": 70
+   },
+   {
+    "name": "Commander Gauntlets",
+    "req": 70
+   },
+   {
+    "name": "Elegant Wraps",
+    "req": 70
+   },
+   {
+    "name": "Grand Bracers",
+    "req": 70
+   }
+  ],
+  "Helmet": [
+   {
+    "name": "Cryptic Helm",
+    "req": 70
+   },
+   {
+    "name": "Desert Cap",
+    "req": 70
+   },
+   {
+    "name": "Faridun Mask",
+    "req": 70
+   },
+   {
+    "name": "Masked Greathelm",
+    "req": 70
+   },
+   {
+    "name": "Runeforged Cryptic Helm",
+    "req": 70
+   }
+  ],
+  "One Hand Axe": [
+   {
+    "name": "Dread Hatchet",
+    "req": 65
+   },
+   {
+    "name": "Profane Cleaver",
+    "req": 54
+   },
+   {
+    "name": "Battle Axe",
+    "req": 52
+   },
+   {
+    "name": "Fury Cleaver",
+    "req": 48
+   },
+   {
+    "name": "Boarding Hatchet",
+    "req": 45
+   }
+  ],
+  "One Hand Mace": [
+   {
+    "name": "Flanged Mace",
+    "req": 67
+   },
+   {
+    "name": "Runeforged Kalguuran Forgehammer",
+    "req": 65
+   },
+   {
+    "name": "Runeforged Kalguuran Forgehammer",
+    "req": 65
+   },
+   {
+    "name": "Runeforged Kalguuran Forgehammer",
+    "req": 65
+   },
+   {
+    "name": "Runeforged Kalguuran Forgehammer",
+    "req": 65
+   }
+  ],
+  "One Hand Sword": [
+   {
+    "name": "Dark Blade",
+    "req": 65
+   },
+   {
+    "name": "Commander Sword",
+    "req": 54
+   },
+   {
+    "name": "Messer",
+    "req": 52
+   },
+   {
+    "name": "Runic Shortsword",
+    "req": 50
+   },
+   {
+    "name": "Cutlass",
+    "req": 45
+   }
+  ],
+  "Quiver": [
+   {
+    "name": "Visceral Quiver",
+    "req": 64
+   },
+   {
+    "name": "Volant Quiver",
+    "req": 60
+   },
+   {
+    "name": "Penetrating Quiver",
+    "req": 55
+   },
+   {
+    "name": "Primed Quiver",
+    "req": 51
+   },
+   {
+    "name": "Serrated Quiver",
+    "req": 44
+   }
+  ],
+  "Ring": [
+   {
+    "name": "Biostatic Ring",
+    "req": 52
+   },
+   {
+    "name": "Oneiric Ring",
+    "req": 47
+   },
+   {
+    "name": "Unset Ring",
+    "req": 44
+   },
+   {
+    "name": "Breach Ring",
+    "req": 40
+   },
+   {
+    "name": "Gold Ring",
+    "req": 40
+   }
+  ],
+  "Sceptre": [
+   {
+    "name": "Hallowed Sceptre",
+    "req": 65
+   },
+   {
+    "name": "Pious Sceptre",
+    "req": 58
+   },
+   {
+    "name": "Aromatic Sceptre",
+    "req": 52
+   },
+   {
+    "name": "Wrath Sceptre",
+    "req": 49
+   },
+   {
+    "name": "Devotional Sceptre",
+    "req": 45
+   }
+  ],
+  "Shield": [
+   {
+    "name": "Baroque Targe",
+    "req": 70
+   },
+   {
+    "name": "Fortress Tower Shield",
+    "req": 70
+   },
+   {
+    "name": "Glacial Fortress",
+    "req": 70
+   },
+   {
+    "name": "Gutspike Buckler",
+    "req": 70
+   },
+   {
+    "name": "Runeforged Baroque Targe",
+    "req": 70
+   }
+  ],
+  "Spear": [
+   {
+    "name": "Soaring Spear",
+    "req": 70
+   },
+   {
+    "name": "Orichalcum Spear",
+    "req": 67
+   },
+   {
+    "name": "Helix Spear",
+    "req": 65
+   },
+   {
+    "name": "Massive Spear",
+    "req": 62
+   },
+   {
+    "name": "Jagged Spear",
+    "req": 59
+   }
+  ],
+  "Staff": [
+   {
+    "name": "Reflecting Staff",
+    "req": 70
+   },
+   {
+    "name": "Sinister Quarterstaff",
+    "req": 67
+   },
+   {
+    "name": "Dark Staff",
+    "req": 65
+   },
+   {
+    "name": "Perching Staff",
+    "req": 65
+   },
+   {
+    "name": "Ravenous Staff",
+    "req": 65
+   }
+  ],
+  "Two Hand Axe": [
+   {
+    "name": "Vile Greataxe",
+    "req": 65
+   },
+   {
+    "name": "Monument Greataxe",
+    "req": 57
+   },
+   {
+    "name": "Ceremonial Halberd",
+    "req": 52
+   },
+   {
+    "name": "Ember Greataxe",
+    "req": 50
+   },
+   {
+    "name": "Reaver Glaive",
+    "req": 45
+   }
+  ],
+  "Two Hand Mace": [
+   {
+    "name": "Aberrant Sledge",
+    "req": 70
+   },
+   {
+    "name": "Runemastered Aberrant Sledge",
+    "req": 70
+   },
+   {
+    "name": "Runemastered Aberrant Sledge",
+    "req": 70
+   },
+   {
+    "name": "Runemastered Aberrant Sledge",
+    "req": 70
+   },
+   {
+    "name": "Runemastered Aberrant Sledge",
+    "req": 70
+   }
+  ],
+  "Two Hand Sword": [
+   {
+    "name": "Ultra Greatsword",
+    "req": 65
+   },
+   {
+    "name": "Regalia Longsword",
+    "req": 54
+   },
+   {
+    "name": "Flanged Greatblade",
+    "req": 52
+   },
+   {
+    "name": "Ancient Greatblade",
+    "req": 49
+   },
+   {
+    "name": "Keen Greatsword",
+    "req": 45
+   }
+  ],
+  "Wand": [
+   {
+    "name": "Dueling Wand",
+    "req": 65
+   },
+   {
+    "name": "Runemastered Runic Fork",
+    "req": 65
+   },
+   {
+    "name": "Runemastered Runic Fork",
+    "req": 65
+   },
+   {
+    "name": "Runemastered Runic Fork",
+    "req": 65
+   },
+   {
+    "name": "Runic Fork",
+    "req": 65
+   }
+  ]
+ }
+}
