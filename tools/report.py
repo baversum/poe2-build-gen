@@ -259,6 +259,37 @@ def tree_svg(p, idx):
             + edges + "".join(base) + aedge_svg + "".join(groups) + "</svg></div></div>")
 
 
+def combos_html(p):
+    """Relevant KB mechanics for this build (by archetype element/mechanic)."""
+    try:
+        combos = pobgen.load_combos()
+    except Exception:
+        return ""
+    arch = p.get("archetype") or {}
+    mech = (arch.get("mechanic") or "").lower()
+    elem = (arch.get("element") or "").lower()
+    rows = []
+    for m in combos.get("mechanics", []):
+        blob = (m.get("name", "") + " " + m.get("effect", "")).lower()
+        score = 0
+        if mech and any(w in blob for w in mech.split() if len(w) > 3):
+            score += 2
+        if elem and elem in blob:
+            score += 1
+        if "trigger" in mech and "trigger" in blob:
+            score += 2
+        if score >= 2:
+            rows.append(m)
+    if not rows:
+        rows = combos.get("mechanics", [])[:6]
+    out = ['<h3>Combos & mécaniques (base de connaissances)</h3><table><tr><th>Combo</th><th>Effet</th><th>Palier</th><th>Budget</th></tr>']
+    for m in rows[:8]:
+        out.append(f'<tr><td><b>{esc(m["name"])}</b></td><td>{esc(m["effect"])}</td>'
+                   f'<td>{esc(m.get("level_band", ""))}</td><td>{esc(m.get("budget", ""))}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
 def gems_html(p):
     chips = [f'<span class="gem active">{esc(p.get("skill"))}</span>']
     for sup in p.get("supports") or []:
@@ -332,6 +363,7 @@ def render(proposals, meta=None) -> str:
             out.append(f"<span>{esc(lab)} : <b>{fmt(v)}</b></span>")
         out.append("</div>")
         out.append(gems_html(p))
+        out.append(combos_html(p))
         out.append(f'<p class="muted">Points d\'arbre : {p.get("tree_points")} '
                    f'· arbre de talents ci-dessous (survole = nom + stats, onglets = roadmap) :</p>')
         out.append(tree_svg(p, i))

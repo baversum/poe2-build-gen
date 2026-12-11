@@ -78,6 +78,15 @@ def load_data(data_dir: str = DATA_DIR):
     return _cache
 
 
+def load_combos() -> dict:
+    """Knowledge base of damage combos (data/combos.json): supports, uniques,
+    passives, researched mechanics — extracted from game data + web research."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "combos.json")
+    with open(path) as f:
+        return json.load(f)
+
+
 def load_archetypes() -> dict:
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "data", "archetypes.json")
@@ -715,6 +724,14 @@ def _support_relevance(g: dict, active: dict) -> float:
             score += 3
     if "more" in blob:
         score += 2
+    try:
+        kb = load_combos()
+        kb_more = {s["name"].lower() for s in kb.get("supports", [])
+                   if "more" in s.get("desc", "").lower()}
+        if (g.get("name") or "").lower() in kb_more:
+            score += 3
+    except Exception:
+        pass
     if "penetrat" in blob:
         score += 2
     if "critical" in blob:

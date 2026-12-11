@@ -335,3 +335,20 @@ the PoB code but PoB FullDPS does not count them at 14% crit. Reaching 200k-2M n
 the real high-end mechanics: crit cap + CoC chains, Bringer-of-Flame ignite magnitude,
 uniques (Blackflame, Rite of Passage...), mana stacking — i.e. curated guide templates
 with uniques, next step.
+
+## 2026-12-11 — combo knowledge base + per-band test harness
+
+- `data/combos.json`: KB auto-extracted from game data (337 damage supports with
+  req_level/tags/family, 255 damage uniques, 658 damage notables/keystones) +
+  12 researched mechanics (Bringer of Flame ignite, Flammability/Fulmination,
+  exposure, Controlled Destruction, crit scaling, trigger chains, culling,
+  Kalandra's Touch, Rite of Passage, Blackflame, +gem levels, pen) each with
+  level_band + budget + source.
+- `tools/test_combos.py`: validates KB with real PoB evals per (skill, level band):
+  picks supports available at that band (KB req_level), evaluates all in parallel,
+  writes data/combos_report.json. Measured LW: 1694 (lvl20) -> 3699 (60) -> 6985 (90)
+  base; best supports = Supercritical / Pinpoint Critical. Fireball: 340 -> 711 -> 1294.
+- pobgen.load_combos(); "more" supports get +3 in _support_relevance.
+- report.py: "Combos & mécaniques" table per build (matched to archetype).
+- Verified via API: mode skill LW -> Witch/Infernalist 19.7k DPS with
+  Supercritical/Pinpoint Critical picked (KB boost), combos section in report.

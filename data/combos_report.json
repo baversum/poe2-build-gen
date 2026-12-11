@@ -1,0 +1,202 @@
+{
+ "skills": {
+  "Lightning Warp": {
+   "element": "lightning",
+   "archetype": "skill:Lightning Warp",
+   "bands": {
+    "20": {
+     "base_dps": 1694.4,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 1795.2,
+       "delta": 100.7
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 1714.6,
+       "delta": 20.1
+      },
+      {
+       "support": "Blindside",
+       "dps": 1694.4,
+       "delta": 0.0
+      },
+      {
+       "support": "Intense Agony",
+       "dps": 1694.4,
+       "delta": 0.0
+      },
+      {
+       "support": "Swift Affliction I",
+       "dps": 1694.4,
+       "delta": 0.0
+      }
+     ]
+    },
+    "60": {
+     "base_dps": 3699.2,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 3948.5,
+       "delta": 249.2
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 3749.1,
+       "delta": 49.8
+      },
+      {
+       "support": "Blindside",
+       "dps": 3699.2,
+       "delta": 0.0
+      },
+      {
+       "support": "Intense Agony",
+       "dps": 3699.2,
+       "delta": 0.0
+      },
+      {
+       "support": "Swift Affliction I",
+       "dps": 3699.2,
+       "delta": 0.0
+      }
+     ]
+    },
+    "90": {
+     "base_dps": 6984.5,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 7454.0,
+       "delta": 469.5
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 7120.2,
+       "delta": 135.6
+      },
+      {
+       "support": "Blindside",
+       "dps": 6984.5,
+       "delta": 0.0
+      },
+      {
+       "support": "Intense Agony",
+       "dps": 6984.5,
+       "delta": 0.0
+      },
+      {
+       "support": "Swift Affliction I",
+       "dps": 6984.5,
+       "delta": 0.0
+      }
+     ]
+    }
+   }
+  },
+  "Fireball": {
+   "element": "fire",
+   "archetype": "element:fire",
+   "bands": {
+    "20": {
+     "base_dps": 339.5,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 352.8,
+       "delta": 13.3
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 342.2,
+       "delta": 2.7
+      },
+      {
+       "support": "Blindside",
+       "dps": 339.5,
+       "delta": 0.0
+      },
+      {
+       "support": "Mana Flare",
+       "dps": 339.5,
+       "delta": 0.0
+      },
+      {
+       "support": "Ignite III",
+       "dps": 339.5,
+       "delta": 0.0
+      }
+     ]
+    },
+    "60": {
+     "base_dps": 711.0,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 742.8,
+       "delta": 31.8
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 717.3,
+       "delta": 6.4
+      },
+      {
+       "support": "Blindside",
+       "dps": 711.0,
+       "delta": 0.0
+      },
+      {
+       "support": "Mana Flare",
+       "dps": 711.0,
+       "delta": 0.0
+      },
+      {
+       "support": "Ignite III",
+       "dps": 711.0,
+       "delta": 0.0
+      }
+     ]
+    },
+    "90": {
+     "base_dps": 1294.4,
+     "best": [
+      {
+       "support": "Supercritical",
+       "dps": 1353.2,
+       "delta": 58.8
+      },
+      {
+       "support": "Pinpoint Critical",
+       "dps": 1311.4,
+       "delta": 17.0
+      },
+      {
+       "support": "Blindside",
+       "dps": 1294.4,
+       "delta": 0.0
+      },
+      {
+       "support": "Mana Flare",
+       "dps": 1294.4,
+       "delta": 0.0
+      },
+      {
+       "support": "Ignite III",
+       "dps": 1294.4,
+       "delta": 0.0
+      }
+     ]
+    }
+   }
+  }
+ },
+ "kb_sizes": {
+  "supports": 337,
+  "uniques": 255,
+  "passives": 658,
+  "mechanics": 12
+ }
+}

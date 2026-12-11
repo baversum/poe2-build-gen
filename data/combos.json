@@ -1,0 +1,2000 @@
+{
+ "_comment": "Knowledge base of damage combos for PoE2 0.5. Auto-extracted from game data + researched entries. level_band: when it becomes available. budget: starter/budget/mid/endgame.",
+ "supports": [
+  {
+   "name": "Abiding Hex",
+   "desc": "Supports Curse Skills you cast yourself. Supported Skills will consume Power Charges on use, gaining significant Curse duration if they do. Cannot Support Skills which consume Power Charges.",
+   "req_level": 0,
+   "tags": [
+    "curse",
+    "support"
+   ],
+   "family": [
+    "AbidingHex"
+   ]
+  },
+  {
+   "name": "Acrimony",
+   "desc": "Supports Skills which can Damage Enemies. Enemies affected by Damage over time from Supported Skills which was not caused by a Damaging Ailment have reduced Life regeneration rate. Only the strongest instance of this Deb",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Acrimony"
+   ]
+  },
+  {
+   "name": "Adhesive Grenades I",
+   "desc": "Supports Grenade Skills. Grenades from Supported Skills do not bounce, instead halting movement where they intially land, but doing lower damage when they detonate.",
+   "req_level": 0,
+   "tags": [
+    "grenade",
+    "support"
+   ],
+   "family": [
+    "AdhesiveGrenades"
+   ]
+  },
+  {
+   "name": "Admixture",
+   "desc": "Supports Skills which can cause Damaging Hits. Bleeding inflicted by those Hits is more effective against Poisoned Enemies, and Poison inflicted by Supported Skills is more effective against Bleeding Enemies.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Admixture"
+   ]
+  },
+  {
+   "name": "Aftershock I",
+   "desc": "Supports Slams you use yourself, giving them a chance to create an Aftershock.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "slam",
+    "support"
+   ],
+   "family": [
+    "Aftershock"
+   ]
+  },
+  {
+   "name": "Aftershock II",
+   "desc": "Supports Slams you use yourself, giving them a chance to create an Aftershock.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "slam",
+    "support"
+   ],
+   "family": [
+    "Aftershock"
+   ]
+  },
+  {
+   "name": "Alignment I",
+   "desc": "Supports Bow Attacks. Supported Skills indicate one of four directions, changing indicated direction when an Attack with Supported Skill matches that direction. Attacks from Supported Skills which match the indicated dir",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "Alignment"
+   ]
+  },
+  {
+   "name": "Alignment II",
+   "desc": "Supports Bow Attacks. Supported Skills indicate one of four directions, changing indicated direction when an Attack with Supported Skill matches that direction. Attacks from Supported Skills which match the indicated dir",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "Alignment"
+   ]
+  },
+  {
+   "name": "Ambrosia",
+   "desc": "Supports Skills you use yourself which damage enemies with Hits. Supported Skills consume a percentage of your maximum Mana Flask charges, Gaining a percentage of damage as extra Lightning damage per Mana Flask charge co",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Ambrosia"
+   ]
+  },
+  {
+   "name": "Ambrosia II",
+   "desc": "Supports Skills you use yourself which damage enemies with Hits. Supported Skills consume a percentage of your maximum Mana Flask charges, Gaining a percentage of damage as extra Lightning damage per Mana Flask charge co",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Ambrosia"
+   ]
+  },
+  {
+   "name": "Ambush",
+   "desc": "Supports any skill that Hits enemies, making it more likely to Critically Hit enemies on full life.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Ambush"
+   ]
+  },
+  {
+   "name": "Arakaali's Lust",
+   "desc": "Supports any Skill that Hits Enemies, causing it to deal increasingly higher damage the more Poisons are on the target.",
+   "req_level": 0,
+   "tags": [
+    "lineage",
+    "support"
+   ],
+   "family": [
+    "ArakaaliLineage"
+   ]
+  },
+  {
+   "name": "Armour Break I",
+   "desc": "Supports Skills that Hit Enemies, causing those Hits to Break Armour based on a portion of Physical Damage dealt.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "ArmourBreak"
+   ]
+  },
+  {
+   "name": "Armour Break II",
+   "desc": "Supports Skills that Hit Enemies, causing those Hits to Break Armour based on a portion of Physical Damage dealt. On Fully Breaking Armour with Supported Skills, you have a chance to gain an Endurance Charge.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "ArmourBreak"
+   ]
+  },
+  {
+   "name": "Armour Break III",
+   "desc": "Supports Skills that Hit Enemies, causing those Hits to Break Armour based on a portion of Physical Damage dealt. On Fully Breaking Armour with Supported Skills, you have a chance to gain an Endurance Charge.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "ArmourBreak"
+   ]
+  },
+  {
+   "name": "Arms Length",
+   "desc": "Supports Skills which Hit Enemies, causing Knockback from those Hits to be significantly more effective.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "ArmsLength"
+   ]
+  },
+  {
+   "name": "Atalui's Bloodletting",
+   "desc": "Supports any Skill, turning a portion of its Mana cost into a Life cost. Does not support Skills which reserve Spirit. Supported Skills Gain a portion of their Life cost as extra Physical Damage.",
+   "req_level": 0,
+   "tags": [
+    "lineage",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Lifetap"
+   ]
+  },
+  {
+   "name": "Atziri's Allure",
+   "desc": "Supports Curse Spells you cast yourself, causing those Curses to ignore the usual Curse Limit, but be reflected back to you when inflicted.",
+   "req_level": 0,
+   "tags": [
+    "curse",
+    "lineage",
+    "support"
+   ],
+   "family": [
+    "AtziriAllureLineage"
+   ]
+  },
+  {
+   "name": "Barbs I",
+   "desc": "Supports Melee Strike Skills. After you Retaliate with Thorns Damage, you also deal your Thorns damage to enemies you Hit with Supported Skills.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "Barbs"
+   ]
+  },
+  {
+   "name": "Barbs II",
+   "desc": "Supports Melee Strike Skills. After you Retaliate with Thorns Damage, you also deal your Thorns damage to enemies you Hit with Supported Skills.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "Barbs"
+   ]
+  },
+  {
+   "name": "Barbs III",
+   "desc": "Supports Melee Strike Skills. After you Retaliate with Thorns Damage, you also deal your Thorns damage twice to enemies you Hit with Supported Skills.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "Barbs"
+   ]
+  },
+  {
+   "name": "Battershout",
+   "desc": "Supports Warcry Skills. Supported Skills Consume Fully Broken Armour to trigger Physical Damage explosions on Enemies within their range but cannot themselves Break Armour. ",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "grants_active_skill",
+    "payoff",
+    "physical",
+    "support",
+    "trigger",
+    "warcry"
+   ],
+   "family": [
+    "Battershout"
+   ]
+  },
+  {
+   "name": "Bhatair's Vengeance",
+   "desc": "Supports Attacks and Warcries you use yourself. Freezing an enemy with Supported Skills infuses you and your allies with Cold damage for a short time. ",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "cold",
+    "duration",
+    "support",
+    "warcry"
+   ],
+   "family": [
+    "IceBite"
+   ]
+  },
+  {
+   "name": "Bidding I",
+   "desc": "Supports Minion Skills. Supported Minions deal more damage and have increased Cooldown Recovery Rate with Command Skills.",
+   "req_level": 0,
+   "tags": [
+    "command",
+    "minion",
+    "support"
+   ],
+   "family": [
+    "Bidding"
+   ]
+  },
+  {
+   "name": "Bidding II",
+   "desc": "Supports Minion Skills. Supported Minions deal more damage and have increased Cooldown Recovery Rate with Command Skills.",
+   "req_level": 0,
+   "tags": [
+    "command",
+    "minion",
+    "support"
+   ],
+   "family": [
+    "Bidding"
+   ]
+  },
+  {
+   "name": "Biting Frost I",
+   "desc": "Supports any skill that Hits enemies, causing them to deal more damage to Frozen enemies but consume their Freeze. Cannot support skills that Consume Freeze.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "payoff",
+    "support"
+   ],
+   "family": [
+    "BitingFrost"
+   ]
+  },
+  {
+   "name": "Biting Frost II",
+   "desc": "Supports any skill that Hits enemies, causing them to deal more damage to Frozen enemies but consume their Freeze, leaving them Chilled. Cannot support skills that Consume Freeze.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "payoff",
+    "support"
+   ],
+   "family": [
+    "BitingFrost"
+   ]
+  },
+  {
+   "name": "Blazing Critical",
+   "desc": "Supports Skills you use yourself which Hit enemies. Critical Hits with Supported Skills imbue all of your Attacks with Fire damage for a duration.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "duration",
+    "fire",
+    "support"
+   ],
+   "family": [
+    "BlazingCritical"
+   ]
+  },
+  {
+   "name": "Bleed I",
+   "desc": "Supports any skill that Hits enemies, giving it a chance to inflict Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Bleed"
+   ]
+  },
+  {
+   "name": "Bleed II",
+   "desc": "Supports any skill that Hits enemies, giving it a chance to inflict Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Bleed"
+   ]
+  },
+  {
+   "name": "Bleed III",
+   "desc": "Supports any skill that Hits enemies, causing it to inflict Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Bleed"
+   ]
+  },
+  {
+   "name": "Bleed IV",
+   "desc": "Supports any skill that Hits enemies, causing it to deal more Melee Physical Damage to Bleeding Enemies, but be unable to inflict Bleeding itself. Supported Skills also inflict Incision on Hit.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Bleed"
+   ]
+  },
+  {
+   "name": "Blindside",
+   "desc": "Supports Skills which can cause Damaging Hits. Supported Skills are more likely to Critically Hit Blinded Enemies, and deal more Damage with Critical Hits against Blinded Enemies, but cannot themselves inflict Blind.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Blindside"
+   ]
+  },
+  {
+   "name": "Bloodlust",
+   "desc": "Supports Melee Attacks, causing them to deal more damage against Bleeding enemies, but preventing them from inflicting Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Bloodlust"
+   ]
+  },
+  {
+   "name": "Bounty I",
+   "desc": "Supports any Skill that Hits Enemies, causing Enemies it kills to grant more Flask and Charm charges.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Bounty"
+   ]
+  },
+  {
+   "name": "Bounty II",
+   "desc": "Supports any Skill that Hits Enemies, causing Enemies it kills to grant more Flask and Charm charges.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Bounty"
+   ]
+  },
+  {
+   "name": "Brambleslam",
+   "desc": "Supports Slam Skills, making them Trigger Brambles to create Hazardous brambles which damage and Maim enemies. Does not modify Skills used by Minions or Totems.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "grants_active_skill",
+    "hazard",
+    "melee",
+    "physical",
+    "plant",
+    "slam",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "Brambleslam"
+   ]
+  },
+  {
+   "name": "Branching Fissures I",
+   "desc": "Supports Skills which create Fissures in the ground, causing them to create additional secondary Fissures which branch off from the primary fissure, with lowered area of effect and Damage.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Fissures"
+   ]
+  },
+  {
+   "name": "Branching Fissures II",
+   "desc": "Supports Skills which create Fissures in the ground, causing them to create additional secondary Fissures which branch off from the primary fissure, with lowered area of effect and Damage.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Fissures"
+   ]
+  },
+  {
+   "name": "Brink I",
+   "desc": "Supports Melee Attack Skills. Supported Skills build up Heavy Stun more quickly, but cannot themselves Heavy Stun.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "support"
+   ],
+   "family": [
+    "Brink"
+   ]
+  },
+  {
+   "name": "Brink II",
+   "desc": "Supports Melee Attack Skills. Supported Skills build up Stun more quickly, but cannot themselves Stun.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "support"
+   ],
+   "family": [
+    "Brink"
+   ]
+  },
+  {
+   "name": "Brittle Armour",
+   "desc": "Supports Skills which can Hit enemies. Hits with Supported Skills which Freeze enemies cause Physical damage against them to Break their Armour while they remain Frozen.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "ArmourBreak"
+   ]
+  },
+  {
+   "name": "Brutality I",
+   "desc": "Supports any skill that deals damage, boosting its Physical damage at the expense of all other Damage Types.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Brutality"
+   ]
+  },
+  {
+   "name": "Brutality II",
+   "desc": "Supports any skill that deals damage, boosting its Physical damage at the expense of all other Damage Types.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Brutality"
+   ]
+  },
+  {
+   "name": "Brutality III",
+   "desc": "Supports any skill that deals damage, boosting its Physical damage at the expense of all other Damage Types, as well as giving Hits from that skill a chance to ignore Physical Damage reduction.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Brutality"
+   ]
+  },
+  {
+   "name": "Brutus' Brain",
+   "desc": "Supports skills which create Minions, causing those Minions to be unable to deal or take Damage. Cannot support skills which create undamageable Minions.",
+   "req_level": 0,
+   "tags": [
+    "lineage",
+    "minion",
+    "support"
+   ],
+   "family": [
+    "MeatShield"
+   ]
+  },
+  {
+   "name": "Burgeon I",
+   "desc": "Supports Channelling Skills you use yourself, causing them to deal more damage the longer they have been Channelled.",
+   "req_level": 0,
+   "tags": [
+    "channelling",
+    "support"
+   ],
+   "family": [
+    "Burgeon"
+   ]
+  },
+  {
+   "name": "Burgeon II",
+   "desc": "Supports Channelling Skills you use yourself, causing them to deal more damage the longer they have been Channelled.",
+   "req_level": 0,
+   "tags": [
+    "channelling",
+    "support"
+   ],
+   "family": [
+    "Burgeon"
+   ]
+  },
+  {
+   "name": "Burning Inscription",
+   "desc": "Supports any Skill which creates Runic Inscriptions when Cast, causing those Runic Inscriptions to trigger Burning Inscription when they expire. Burning Inscription is a Spell which creates Ignited Ground based off of yo",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "fire",
+    "grants_active_skill",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "BurningInscription"
+   ]
+  },
+  {
+   "name": "Bursting Plague",
+   "desc": "Supports skills that can Poison enemies, causing Poisoned enemies to gain Plague over time and explode in a Plague Burst on death. Cannot support the skills of Minions.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "chaos",
+    "grants_active_skill",
+    "physical",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "BurstingPlague"
+   ]
+  },
+  {
+   "name": "Cadence",
+   "desc": "Supports Attacks you use yourself. Supported Skills gain more Attack speed each time you use them, but will become unusable if used too frequently in a short time frame. Sustained Skills will instead gain Attack speed pe",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "Cadence"
+   ]
+  },
+  {
+   "name": "Catha's Brilliance",
+   "desc": "Supports skills which create Companions, causing enemies near them to be Blinded and Ignited. The damage of the Ignite is based on the Life of the supported Minion.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "fire",
+    "lineage",
+    "minion",
+    "support"
+   ],
+   "family": [
+    "InfernalLegion"
+   ]
+  },
+  {
+   "name": "Chaos Attunement",
+   "desc": "Supports any skill that deals damage, causing them to Gain Chaos Damage but deal less Damage of other Types.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "support"
+   ],
+   "family": [
+    "ChaosAttunement"
+   ]
+  },
+  {
+   "name": "Chaotic Freeze",
+   "desc": "Supports Spells that deal non-Ailment Chaos damage over time. Enemies taking damage over time from Debuffs caused by supported skills will suffer Freeze build up from Chaos damage Hits from any source. Does not Support S",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "spell",
+    "support"
+   ],
+   "family": [
+    "ChaoticFreeze"
+   ]
+  },
+  {
+   "name": "Charged Mark",
+   "desc": "Supports Mark Skills, causing them to Trigger Charged Mark when they are Activated. Charged Mark creates Shocked Ground at the target's location.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "duration",
+    "grants_active_skill",
+    "mark",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "ChargedMark"
+   ]
+  },
+  {
+   "name": "Charged Shots I",
+   "desc": "Supports Bow Attacks. Every third shot with Supported Skills restores a portion of its Mana cost and Gains Damage as extra Lightning Damage.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "ChargedShots"
+   ]
+  },
+  {
+   "name": "Charged Shots II",
+   "desc": "Supports Bow Attacks. Every third shot with Supported Skills Gains Damage as extra Lightning Damage.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "ChargedShots"
+   ]
+  },
+  {
+   "name": "Charm Bounty",
+   "desc": "Supports any Skill that Hits Enemies, causing Enemies it kills to grant more Charm charges.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Bounty"
+   ]
+  },
+  {
+   "name": "Cirel's Cultivation",
+   "desc": "Supports Skills which create Totems, preventing you from having more than one of that Totem but granting significant benefits for Supported Totems based how many allied Totems are near them. Does not Support Skills used ",
+   "req_level": 0,
+   "tags": [
+    "lineage",
+    "support",
+    "totem"
+   ],
+   "family": [
+    "TotemicControl"
+   ]
+  },
+  {
+   "name": "Clash",
+   "desc": "Supports Melee Attack Skills. Supported Skills deal more Damage while you have a lower percentage of your Life remaining than the target struck, but less Damage when the reverse is true.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "melee",
+    "support"
+   ],
+   "family": [
+    "Clash"
+   ]
+  },
+  {
+   "name": "Close Combat I",
+   "desc": "Supports Attacks, causing them to deal more damage to enemies based on how close they are to you.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "CloseCombat"
+   ]
+  },
+  {
+   "name": "Close Combat II",
+   "desc": "Supports Attacks, causing them to deal more damage to enemies based on how close they are to you.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "CloseCombat"
+   ]
+  },
+  {
+   "name": "Cold Attunement",
+   "desc": "Supports any skill that deals damage, causing them to Gain Cold Damage but deal less Fire and Lightning Damage.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "support"
+   ],
+   "family": [
+    "ColdAttunement"
+   ]
+  },
+  {
+   "name": "Cold Exposure",
+   "desc": "Supports any skill that Hits enemies, causing it to inflict Exposure when it inflicts Freeze.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "duration",
+    "support"
+   ],
+   "family": [
+    "ColdExposure"
+   ]
+  },
+  {
+   "name": "Cold Penetration",
+   "desc": "Supports any skill that Hits enemies, making those Hits Penetrate enemy Cold resistance.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "support"
+   ],
+   "family": [
+    "ColdPenetration"
+   ]
+  },
+  {
+   "name": "Combo Finisher I",
+   "desc": "Supports Melee Attacks you use yourself. Supported Skills cannot be used until enough Combo has been built up, but deal more damage. Cannot support skills which already Combo.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "conditional",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "ComboFinisher"
+   ]
+  },
+  {
+   "name": "Combo Finisher II",
+   "desc": "Supports Melee Attacks you use yourself. Supported Skills cannot be used until enough Combo has been built up, but deal massively more damage. Cannot support skills which already Combo.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "conditional",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "ComboFinisher"
+   ]
+  },
+  {
+   "name": "Commandment",
+   "desc": "Supports Minions which have Command Skills. Supported Minions have massively increased cooldown recovery speed for Command Skills they use, but deal no damage with non-Command Skills.",
+   "req_level": 0,
+   "tags": [
+    "command",
+    "minion",
+    "support"
+   ],
+   "family": [
+    "Commandment"
+   ]
+  },
+  {
+   "name": "Commiserate",
+   "desc": "Supports Skills you use or Trigger yourself, which can cause Damaging Hits. Supported Skills inflict more powerful Ailments if you are afflicted with those Ailments when you inflict them, while also removing from you any",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Commiserate"
+   ]
+  },
+  {
+   "name": "Concentrated Area",
+   "desc": "Supports any skill with an area of effect, causing that area to be smaller but any area damage it deals to be higher.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "support"
+   ],
+   "family": [
+    "ConcentratedEffect"
+   ]
+  },
+  {
+   "name": "Concoct I",
+   "desc": "Supports Skills you use yourself which Damage enemies with Hits. Supported Skills consume a percentage of your maximum Life Flask charges, inflicting more powerful Bleeding based on Life Flask charges consumed.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Concoct"
+   ]
+  },
+  {
+   "name": "Concoct II",
+   "desc": "Supports Skills you use yourself which Damage enemies with Hits. Supported Skills consume a percentage of your maximum Life Flask charges, inflicting more powerful Bleeding based on Life Flask charges consumed.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Concoct"
+   ]
+  },
+  {
+   "name": "Concussive Runes",
+   "desc": "Supports Attacks, causing a Runic Shockwave to erupt under enemies they Heavy Stun. The Shockwave costs Runic Ward, and will not Trigger if you do not have enough Runic Ward.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "grants_active_skill",
+    "melee",
+    "slam",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "ConcussiveRunes"
+   ]
+  },
+  {
+   "name": "Concussive Spells",
+   "desc": "Supports Spells which Hit enemies. Supported Skills Daze on Critically Hitting enemies with Physical damage.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "spell",
+    "support"
+   ],
+   "family": [
+    "ConcussiveSpells"
+   ]
+  },
+  {
+   "name": "Considered Casting",
+   "desc": "Supports Spell Skills that Hit Enemies and you cast yourself, boosting Damage at the cost of Cast Speed.",
+   "req_level": 0,
+   "tags": [
+    "spell",
+    "support"
+   ],
+   "family": [
+    "ConsideredCasting"
+   ]
+  },
+  {
+   "name": "Controlled Destruction",
+   "desc": "Supports Spells that Hit enemies, boosting their damage but preventing them from dealing Critical Hits.",
+   "req_level": 0,
+   "tags": [
+    "spell",
+    "support"
+   ],
+   "family": [
+    "ControlledDestruction"
+   ]
+  },
+  {
+   "name": "Cool Headed",
+   "desc": "Supports Persistent Buff Skills, causing Ignite applied to you to last for a shorter duration while the Supported Skill is active.",
+   "req_level": 0,
+   "tags": [
+    "buff",
+    "persistent",
+    "support"
+   ],
+   "family": [
+    "CoolHeaded"
+   ]
+  },
+  {
+   "name": "Corrosion",
+   "desc": "Supports any skill that Hits enemies, causing Poison it applies to also Break enemy Armour. Cannot support skills that Consume Fully Broken Armour.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Corrosion"
+   ]
+  },
+  {
+   "name": "Coursing Current",
+   "desc": "Supports Skills which Hit enemies. Shocking an enemy with Supported Skills Triggers Coursing Current, which sends Chaining Lightning Projectiles to nearby Drenched enemies.",
+   "req_level": 0,
+   "tags": [
+    "chaining",
+    "grants_active_skill",
+    "lightning",
+    "projectile",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "DeadlyCurrent"
+   ]
+  },
+  {
+   "name": "Crazed Minions",
+   "desc": "Supports Minion Skills which summon Reviving Minions. Supported Minions deal significantly more Damage if they have Revived Recently.",
+   "req_level": 0,
+   "tags": [
+    "minion",
+    "persistent",
+    "support"
+   ],
+   "family": [
+    "CrazedMinions"
+   ]
+  },
+  {
+   "name": "Creeping Chill",
+   "desc": "Supports any Skill that creates Ice Crystals, causing that Skill to Consume a Power Charge if possible to create Chilled Ground around the Crystal.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "cold",
+    "grants_active_skill",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "CreepingChill"
+   ]
+  },
+  {
+   "name": "Crystalline Shards",
+   "desc": "Supports Skills which create Ice Crystals. Damaging Explosions caused by Ice Crystals from Supported Skills will Impale Enemies.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "CrystallineShards"
+   ]
+  },
+  {
+   "name": "Culmination I",
+   "desc": "Supports Melee Attack Skills. Supported Skills gain Combo when you successfully Strike Enemies with other Melee Attacks. Supported Skills reset their Combo on use, dealing more Damage the higher Combo you had on use. Can",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "conditional",
+    "melee",
+    "support"
+   ],
+   "family": [
+    "Culmination"
+   ]
+  },
+  {
+   "name": "Culmination II",
+   "desc": "Supports Melee Attack Skills. Supported Skills gain Combo when you successfully Strike Enemies with other Melee Attacks. Supported Skills reset their Combo on use, dealing more Damage the higher Combo you had on use. Can",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "conditional",
+    "melee",
+    "support"
+   ],
+   "family": [
+    "Culmination"
+   ]
+  },
+  {
+   "name": "Cursed Ground",
+   "desc": "Supports Curse Skills. Supported Curse Skills create areas which Curse Enemies so long as they are within them.",
+   "req_level": 0,
+   "tags": [
+    "curse",
+    "support"
+   ],
+   "family": [
+    "CursedGround"
+   ]
+  },
+  {
+   "name": "Danse Macabre",
+   "desc": "Supports Offering Skills. Supported Skills have increased Buff effect and deal more damage, but will target an additional skeletal Minion when cast. If there is not an additional skeletal Minion to target, no damage or B",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "DanseMacabre"
+   ]
+  },
+  {
+   "name": "Dauntless",
+   "desc": "Supports Skills you use yourself which can cause Damaging Hits. Supported Skills cannot be used unless you have been stationary for a certain duration, but deal increasingly more damage the longer you are stationary. Can",
+   "req_level": 0,
+   "tags": [
+    "conditional",
+    "support"
+   ],
+   "family": [
+    "Dauntless"
+   ]
+  },
+  {
+   "name": "Daze",
+   "desc": "Supports Attacks, causing them to build up Daze based on a portion of Physical Damage dealt.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "physical",
+    "support"
+   ],
+   "family": [
+    "Discombobulate"
+   ]
+  },
+  {
+   "name": "Deadly Herald",
+   "desc": "Supports Herald Skills, making their triggered effects deal more damage at the expense of higher Spirit cost.",
+   "req_level": 0,
+   "tags": [
+    "herald",
+    "support"
+   ],
+   "family": [
+    "DeadlyHeralds"
+   ]
+  },
+  {
+   "name": "Deadly Poison I",
+   "desc": "Supports any skill that Hits enemies, causing it to deal less damage but inflict more potent Poison.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "support"
+   ],
+   "family": [
+    "DeadlyPoison"
+   ]
+  },
+  {
+   "name": "Deadly Poison II",
+   "desc": "Supports any skill that Hits enemies, causing it to deal less damage but inflict more potent Poison.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "support"
+   ],
+   "family": [
+    "DeadlyPoison"
+   ]
+  },
+  {
+   "name": "Deadly Resolve",
+   "desc": "Supports Channelling Skills you use yourself. While Channelling Supported Skills, periodically gain stages of Deadly Resolve. Expend a stage of Deadly Resolve when an enemy Hits you to Trigger a deadly slash towards that",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "channelling",
+    "grants_active_skill",
+    "physical",
+    "stages",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "DeadlyResolve"
+   ]
+  },
+  {
+   "name": "Deathmarch",
+   "desc": "Supports Skills which create Persistent Minions. Supported Minions will restore Life to nearby Allied Minions on death, as well as removing Ailments from those Minions.",
+   "req_level": 0,
+   "tags": [
+    "minion",
+    "persistent",
+    "support"
+   ],
+   "family": [
+    "Deathmarch"
+   ]
+  },
+  {
+   "name": "Decaying Hex",
+   "desc": "Supports Curse skills. Supported skill Trigger Profane Decay on each target they curse to inflict a damaging Debuff.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "curse",
+    "duration",
+    "grants_active_skill",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "DecayingHex"
+   ]
+  },
+  {
+   "name": "Deep Cuts I",
+   "desc": "Supports any skill that Hits enemies, causing it to deal less damage but inflict more potent Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "DeepCuts"
+   ]
+  },
+  {
+   "name": "Deep Cuts II",
+   "desc": "Supports any skill that Hits enemies, causing it to deal less damage but inflict more potent Bleeding.",
+   "req_level": 0,
+   "tags": [
+    "physical",
+    "support"
+   ],
+   "family": [
+    "DeepCuts"
+   ]
+  },
+  {
+   "name": "Defy I",
+   "desc": "Supports Attack Skills you use yourself. Hit Damage from Supported Skills is Lucky if you are Surrounded.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "Defy"
+   ]
+  },
+  {
+   "name": "Defy II",
+   "desc": "Supports Attack Skills you use yourself. Hit Damage from Supported Skills is Lucky and Insufficient Mana doesn't prevent Supported Skills from being used if you are Surrounded.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "Defy"
+   ]
+  },
+  {
+   "name": "Delayed Reaction",
+   "desc": "Supports Skills which create Hazards, causing those Hazards to only be able to trigger immediately after creation or at the end of their duration. Created Hazards have significantly lowered duration, and deal more damage",
+   "req_level": 0,
+   "tags": [
+    "hazard",
+    "support"
+   ],
+   "family": [
+    "DelayedReaction"
+   ]
+  },
+  {
+   "name": "Deliberation",
+   "desc": "Supports skills that can be used while moving, causing you to move slower while using them, but granting more damage in exchange.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Deliberation"
+   ]
+  },
+  {
+   "name": "Derange",
+   "desc": "Supports Skills which you use yourself which can deal damage. Supported Skills gain an Energy Shield cost equal to your Intelligence, while also dealing more non-Ailment Damage over time based off of your Intelligence. C",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Derange"
+   ]
+  },
+  {
+   "name": "Direstrike I",
+   "desc": "Supports Persistent Buff Skills, causing you to deal increased Attack Damage while on Low Life while the Supported Skill is active.",
+   "req_level": 0,
+   "tags": [
+    "buff",
+    "persistent",
+    "support"
+   ],
+   "family": [
+    "Direstrike"
+   ]
+  },
+  {
+   "name": "Direstrike II",
+   "desc": "Supports Persistent Buff Skills, causing you to deal increased Attack Damage while on Low Life while the Supported Skill is active.",
+   "req_level": 0,
+   "tags": [
+    "buff",
+    "persistent",
+    "support"
+   ],
+   "family": [
+    "Direstrike"
+   ]
+  },
+  {
+   "name": "Doedre's Undoing",
+   "desc": "Supports Curse Skills. Supported Skills create an area which Curses Enemies within it, and spawns Witchtoads in that area. Witchtoads leap at enemies that get close, and seek out Cursed enemies with higher aggression. Da",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "chaos",
+    "curse",
+    "grants_active_skill",
+    "lineage",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "CursedGround"
+   ]
+  },
+  {
+   "name": "Dominus' Grasp",
+   "desc": "Supports Projectile skills and any other skills that Chain, causing them to Chain more times.",
+   "req_level": 0,
+   "tags": [
+    "chaining",
+    "lineage",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "Mercy"
+   ]
+  },
+  {
+   "name": "Drain Ailments",
+   "desc": "Supports Spells that deal non-Ailment damage over time, causing them to consume Ailments on enemies it applies damage over time Debuffs to in order to deal substantially more damage over time.",
+   "req_level": 0,
+   "tags": [
+    "spell",
+    "support"
+   ],
+   "family": [
+    "DrainAilments"
+   ]
+  },
+  {
+   "name": "Einhar's Beastrite",
+   "desc": "Supports Melee Strike skills, causing them to steal a Modifier from Rare monsters they kill for a lengthy duration, while being unable to damage enemies not on low Life. Does not modify skills used by Minions.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "lineage",
+    "melee",
+    "strike",
+    "support"
+   ],
+   "family": [
+    "Behead"
+   ]
+  },
+  {
+   "name": "Electrocute",
+   "desc": "Supports any Skill which can deal Damage. Lightning Damage from Supported Skills can inflict Electrocute, but Supported Skills cannot inflict Shock.",
+   "req_level": 0,
+   "tags": [
+    "lightning",
+    "support"
+   ],
+   "family": [
+    "Electrocute"
+   ]
+  },
+  {
+   "name": "Electromagnetism",
+   "desc": "Supports Skills that Hit enemies. When Supported Skills Shock an enemy that is nearby other Shocked enemies, trigger Electromagnetism, sucking in nearby enemies, Hindering them, and dealing Lightning damage at an interva",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "grants_active_skill",
+    "lightning",
+    "payoff",
+    "spell",
+    "support",
+    "sustained",
+    "trigger"
+   ],
+   "family": [
+    "ShockingRift"
+   ]
+  },
+  {
+   "name": "Elemental Armament I",
+   "desc": "Supports Attacks, causing them to deal more Elemental damage.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "ElementalArmament"
+   ]
+  },
+  {
+   "name": "Elemental Armament II",
+   "desc": "Supports Attacks, causing them to deal more Elemental damage.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "ElementalArmament"
+   ]
+  },
+  {
+   "name": "Elemental Armament III",
+   "desc": "Supports Attacks, causing them to deal more Damage for each Elemental Ailment on Enemies they Hit. Supported Skills cannot themselves inflict Elemental Ailments.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "ElementalArmament"
+   ]
+  },
+  {
+   "name": "Elemental Army",
+   "desc": "Supports skills which create Minions, bolstering the Elemental Resistances of those Minions. Cannot support skills which create undamageable Minions.",
+   "req_level": 0,
+   "tags": [
+    "minion",
+    "support"
+   ],
+   "family": [
+    "ElementalArmy"
+   ]
+  },
+  {
+   "name": "Elemental Discharge",
+   "desc": "Supports any Spell that Hits enemies, causing it to Consume Elemental Ailments on hit to trigger an Elemental Discharge. Cannot support the skills of Minions or skills which already Consume Elemental Ailments.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "cold",
+    "fire",
+    "grants_active_skill",
+    "lightning",
+    "payoff",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "ElementalDischarge"
+   ]
+  },
+  {
+   "name": "Elemental Focus",
+   "desc": "Supports any skill that Hits enemies, causing it to deal more Elemental Damage but be unable to inflict Elemental Ailments.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "ElementalFocus"
+   ]
+  },
+  {
+   "name": "Embitter",
+   "desc": "Supports Skills which can Damage Enemies with Hits, causing all sources of Damage Gained to instead be treated as Damage Gained as extra Cold for Supported Skills.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "support"
+   ],
+   "family": [
+    "Embitter"
+   ]
+  },
+  {
+   "name": "Eonyr's Thunder",
+   "desc": "Supports any Skill which can deal damage. Lightning damage from Supported Skills can inflict Electrocute, but Supported Skills cannot inflict Shock. Enemies slain while Electrocuted by Supported Skills explode, dealing a",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "grants_active_skill",
+    "lightning",
+    "lineage",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "Electrocute"
+   ]
+  },
+  {
+   "name": "Escalating Poison",
+   "desc": "Supports any skill that Hits enemies, allowing it to inflict an extra Poison on enemies but shortening the duration of those Poisons.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "support"
+   ],
+   "family": [
+    "EscalatingPoison"
+   ]
+  },
+  {
+   "name": "Esh's Prowess",
+   "desc": "Supports Lightning Skills that Hit, granting them an additional level and causing them to only roll the minimum or maximum value for Lightning damage. Does not Support Skills which do not have levels.",
+   "req_level": 0,
+   "tags": [
+    "lightning",
+    "lineage",
+    "support"
+   ],
+   "family": [
+    "Mastery"
+   ]
+  },
+  {
+   "name": "Esh's Radiance",
+   "desc": "Supports Skills that can cause Damaging Hits, granting extra Chaos damage and causing Chaos damage to Contribute to Shock.",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "lightning",
+    "lineage",
+    "support"
+   ],
+   "family": [
+    "BreachLineage"
+   ]
+  },
+  {
+   "name": "Eternal Flame I",
+   "desc": "Supports any skill that Hits enemies, causing its Ignites to be inflicted less often but last longer.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "support"
+   ],
+   "family": [
+    "EternalFlame"
+   ]
+  },
+  {
+   "name": "Eternal Flame II",
+   "desc": "Supports any skill that Hits enemies, causing its Ignites to last longer.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "support"
+   ],
+   "family": [
+    "EternalFlame"
+   ]
+  },
+  {
+   "name": "Eternal Flame III",
+   "desc": "Supports any skill that Hits enemies, causing it to refresh Ignites on Critical Hit.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "support"
+   ],
+   "family": [
+    "EternalFlame"
+   ]
+  },
+  {
+   "name": "Excise",
+   "desc": "Supports any damaging Skill that you use yourself, granting it significantly higher chance to Critically Hit, but causing it to gain a long cooldown. Cannot support Skills which already have a cooldown.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "GrantsCooldown"
+   ]
+  },
+  {
+   "name": "Execrate",
+   "desc": "Supports any damaging Skill that you use yourself, granting it significantly higher chance to inflict Ailments on hit, but causing it to gain a long cooldown. Cannot support Skills which already have a cooldown.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "GrantsCooldown"
+   ]
+  },
+  {
+   "name": "Execute I",
+   "desc": "Supports any skill that Hits enemies, causing it to deal more damage against enemies on Low Life.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Execute"
+   ]
+  },
+  {
+   "name": "Execute II",
+   "desc": "Supports any skill that Hits enemies, causing it to deal more damage against enemies on Low Life.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Execute"
+   ]
+  },
+  {
+   "name": "Execute III",
+   "desc": "Supports any skill that Hits enemies, causing it to deal more damage against enemies on Low Life, as well as dealing more damage while you are on Low Life.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Execute"
+   ]
+  },
+  {
+   "name": "Exploit Weakness",
+   "desc": "Supports any skill that Hits enemies, causing them to deal more Damage against enemies with Broken Armour but preventing them from Breaking Armour themselves. Cannot support skills that Consume Broken Armour.",
+   "req_level": 0,
+   "tags": [
+    "payoff",
+    "support"
+   ],
+   "family": [
+    "ExploitWeakness"
+   ]
+  },
+  {
+   "name": "Exposing Cry",
+   "desc": "Supports Warcries. Supported Skills apply Exposure on Hitting enemies.",
+   "req_level": 0,
+   "tags": [
+    "duration",
+    "support",
+    "warcry"
+   ],
+   "family": [
+    "ExposingCry"
+   ]
+  },
+  {
+   "name": "Extraction",
+   "desc": "Supports Spell Skills which cause Damaging Hits. Using supported Spells will cause you to Sacrifice a portion of your Life on use, gaining extra Chaos Damage in exchange. Does not support Persistent Skills, Minion Skills",
+   "req_level": 0,
+   "tags": [
+    "chaos",
+    "spell",
+    "support"
+   ],
+   "family": [
+    "Extraction"
+   ]
+  },
+  {
+   "name": "Fan The Flames",
+   "desc": "Supports Wind Skills which Hit enemies. Hits with Supported Skills against Ignited enemies Trigger a fiery explosion, dealing damage to that enemy and enemies in a cone behind them.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "fire",
+    "grants_active_skill",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "FanTheFlames"
+   ]
+  },
+  {
+   "name": "Fan The Flames II",
+   "desc": "Supports Wind Skills which Hit enemies. Hits with Supported Skills against Ignited enemies Trigger a fiery explosion, dealing damage to that enemy and enemies in a cone behind them. The explosion Spreads the initial enem",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "fire",
+    "grants_active_skill",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "FanTheFlames"
+   ]
+  },
+  {
+   "name": "Feeding Frenzy I",
+   "desc": "Supports skills which create Minions, making them deal and take more damage. Cannot support skills which create undamageable Minions.",
+   "req_level": 0,
+   "tags": [
+    "minion",
+    "support"
+   ],
+   "family": [
+    "FeedingFrenzy"
+   ]
+  },
+  {
+   "name": "Fiery Death",
+   "desc": "Supports any skill that Hits enemies, causing enemies it Ignites to have a chance to explode on death.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "fire",
+    "grants_active_skill",
+    "spell",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "FieryDeath"
+   ]
+  },
+  {
+   "name": "Fire Attunement",
+   "desc": "Supports any skill that deals damage, causing them to Gain Fire Damage but deal less Cold and Lightning Damage.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "support"
+   ],
+   "family": [
+    "FireAttunement"
+   ]
+  },
+  {
+   "name": "Fire Exposure",
+   "desc": "Supports any skill that Hits enemies, causing it to inflict Exposure when Igniting.",
+   "req_level": 0,
+   "tags": [
+    "duration",
+    "fire",
+    "support"
+   ],
+   "family": [
+    "FireExposure"
+   ]
+  },
+  {
+   "name": "Fire Penetration I",
+   "desc": "Supports any skill that Hits enemies, making those Hits Penetrate enemy Fire resistance.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "support"
+   ],
+   "family": [
+    "FirePenetration"
+   ]
+  },
+  {
+   "name": "Fist Of Kalguur",
+   "desc": "Supports Slams you use yourself, allowing them to spend large amounts of Runic Ward to become Runically Boosted. Runically Boosted Slams are Empowered with extra Physical damage and create a rune the first time they hit ",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "duration",
+    "grants_active_skill",
+    "melee",
+    "physical",
+    "slam",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "FistOfWar"
+   ]
+  },
+  {
+   "name": "Flame Pillar",
+   "desc": "Supports any Skill you use yourself which can cause Damaging Hits. Supported Skills Consume Ignite on Hit to create pillars of flame, but cannot themselves inflict Ignite. Cannot Support Skills which already Consume Igni",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "fire",
+    "grants_active_skill",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "FlamePillar"
+   ]
+  },
+  {
+   "name": "Flamepierce",
+   "desc": "Supports Skills which can fire Projectiles. Initial Projectile created by Supported Skills will always Pierce Ignited Enemies, but Supported Skills cannot inflict Ignite themselves.",
+   "req_level": 0,
+   "tags": [
+    "fire",
+    "projectile",
+    "support"
+   ],
+   "family": [
+    "Flamepierce"
+   ]
+  },
+  {
+   "name": "Fluke",
+   "desc": "Supports Skills which Trigger other Skills. Skills Triggered by Supported Skills have their Damage randomly raised or lowered when Triggered, as well as recovering a random amount of their cost when Triggered.",
+   "req_level": 0,
+   "tags": [
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "Fluke"
+   ]
+  },
+  {
+   "name": "Focused Curse",
+   "desc": "Supports Curse skills, causing them to Curse enemies more quickly after being cast.",
+   "req_level": 0,
+   "tags": [
+    "curse",
+    "support"
+   ],
+   "family": [
+    "FocussedCurse"
+   ]
+  },
+  {
+   "name": "Fortress I",
+   "desc": "Supports skills that create walls in a line, causing them to be created in a circle instead but deal less Hit damage.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Fortress"
+   ]
+  },
+  {
+   "name": "Fortress II",
+   "desc": "Supports skills that create walls in a line, causing them to be created in a circle instead but deal less Hit damage and have lowered Area of Effect.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "Fortress"
+   ]
+  },
+  {
+   "name": "Freeze",
+   "desc": "Supports any skill that Hits enemies, making it more effective at Freezing enemies.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "support"
+   ],
+   "family": [
+    "Freeze"
+   ]
+  },
+  {
+   "name": "Frenzied Riposte",
+   "desc": "Supports Attacks you use or Trigger yourself, causing them to Consume the Parried Debuff on Hit to grant you a Frenzy Charge. Cannot support Skills which already Consume the Parried Debuff.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "support"
+   ],
+   "family": [
+    "Retort"
+   ]
+  },
+  {
+   "name": "Fresh Clip I",
+   "desc": "Supports Crossbow Skills, granting them more damage for each bolt reloaded by that Skill in the last 6 seconds.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "FreshClip"
+   ]
+  },
+  {
+   "name": "Fresh Clip II",
+   "desc": "Supports Crossbow Skills, granting them more damage for each bolt reloaded by that Skill in the last 8 seconds.",
+   "req_level": 0,
+   "tags": [
+    "support"
+   ],
+   "family": [
+    "FreshClip"
+   ]
+  },
+  {
+   "name": "Frost Nexus",
+   "desc": "Supports any skill that Hits enemies, causing it to create patches of Chilled Ground around Frozen enemies.",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "cold",
+    "support"
+   ],
+   "family": [
+    "FrostNexus"
+   ]
+  },
+  {
+   "name": "Frostfire",
+   "desc": "Supports any skill that Hits enemies, causing it to Consume Freeze on Igniting a Frozen enemy to boost the effect of the Ignite. Cannot support skills that Consume Freeze or Ignite.",
+   "req_level": 0,
+   "tags": [
+    "cold",
+    "fire",
+    "payoff",
+    "support"
+   ],
+   "family": [
+    "FrostFire"
+   ]
+  },
+  {
+   "name": "Garukhan's Resolve",
+   "desc": "Supports Attack Skills you use yourself which do not already have some Condition for use. Supported Skills have a maximum Critical Hit chance, but will Bifurcate Critical Hit Chance.",
+   "req_level": 0,
+   "tags": [
+    "attack",
+    "conditional",
+    "lineage",
+    "support"
+   ],
+   "family": [
+    "GarukhansResolve"
+   ]
+  },
+  {
+   "name": "Haemocrystals",
+   "desc": "Supports Attack Skills you use yourself which can cause Damaging Hits. Supported Skills Consume Bleeding on Hit to create explosive blood-filled crystals, but cannot themselves inflict Bleeding. Cannot Support Skills whi",
+   "req_level": 0,
+   "tags": [
+    "area",
+    "attack",
+    "grants_active_skill",
+    "physical",
+    "support",
+    "trigger"
+   ],
+   "family": [
+    "Haemocrystals"
+   ]
+  },
+  {
+   "name": "Hardy Totems I",
+   "desc": "Supports Skills which create Totems, causing those Totems to have more Life.",
+   "req_level": 0,
+   "tags": [
+    "support",
+    "totem"
+   ],
+   "family": [
+    "HardyTotems"
+   ]
+  },
+  {
+   "name": "Hardy Totems II",
+   "desc": "Supports Skills which create Totems, causing those Totems to have more Life.",
