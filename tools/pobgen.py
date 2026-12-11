@@ -81,10 +81,45 @@ def load_data(data_dir: str = DATA_DIR):
 def load_combos() -> dict:
     """Knowledge base of damage combos (data/combos.json): supports, uniques,
     passives, researched mechanics — extracted from game data + web research."""
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                        "data", "combos.json")
-    with open(path) as f:
-        return json.load(f)
+    ddir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+    with open(os.path.join(ddir, "combos.json")) as f:
+        man = json.load(f)
+    if "parts" in man:  # split manifest: merge combos_<key>_NNN.json parts
+        out = {k: v for k, v in man.items() if k != "parts"}
+        missing = False
+        for p in man["parts"]:
+            items = []
+            for fn in p["files"]:
+                fp = os.path.join(ddir, fn)
+                if not os.path.exists(fp):
+                    missing = True
+                    break
+                with open(fp) as f:
+                    items += json.load(f)
+            out[p["key"]] = items
+        if not missing:
+            return out
+        # parts not deployed: rebuild in-memory from data/kb parts
+        import glob as _glob
+        kbd = os.path.join(ddir, "kb")
+        def _parts(prefix):
+            res = []
+            for f in sorted(_glob.glob(os.path.join(kbd, prefix + "*.json"))):
+                if f.endswith("_analysis.json"):
+                    continue
+                data = json.load(open(f))
+                if isinstance(data, list):
+                    res += data
+                elif isinstance(data, dict):
+                    for v in data.values():
+                        if isinstance(v, list):
+                            res += v
+            return res
+        out["supports"] = _parts("gems_supports_")
+        out["uniques"] = _parts("uniques_list_")
+        out["passives"] = _parts("tree_notables_by_cat_") + _parts("tree_keystones")
+        return out
+    return man
 
 
 def load_archetypes() -> dict:
@@ -792,9 +827,16 @@ SLOT_WKEYS = {
 
 # priority text patterns per gear role; first match wins per mod group
 GEAR_PRIORITIES = {
-    "weapon_spell": ["Spell Damage", "to Level of all", "Mana", "Critical"],
-    "weapon_attack": ["increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
-    "armour": ["maximum Life", "to Fire Resistance", "to Cold Resistance",
+    # PoE2 0.5 wording: "+#% to Critical Hit Chance" is the BASE crit (wands have
+    # no weapon base crit in 0.5, so only this mod creates a crit chance) — it must
+    # come before any "increased Critical ..." pattern. "Critical Damage Bonus" is
+    # the 0.5 wording for crit multiplier.
+    "weapon_spell": ["to Level of all", "to Critical Hit Chance", "Critical Damage Bonus",
+                     "Spell Damage", "Gain", "Mana", "Critical", "Cast Speed"],
+    "weapon_attack": ["to Critical Hit Chance", "Critical Damage Bonus",
+                      "increased Physical Damage", "Adds", "Attack Speed", "Critical", "Accuracy"],
+    "armour": ["maximum Life", "to Critical Hit Chance", "Critical Damage Bonus",
+               "to Fire Resistance", "to Cold Resistance",
                "to Lightning Resistance", "to Chaos Resistance",
                "to all Elemental Resistances", "to all Attributes", "maximum Mana",
                "Armour", "Energy Shield", "Evasion", "Movement Speed"],

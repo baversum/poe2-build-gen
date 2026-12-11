@@ -371,3 +371,36 @@ with uniques, next step.
 Patch update procedure: update PoB2 dev clone (git pull), re-run dump_data.lua into
 $RUNTIME_DIR/data, then `python3 tools/build_kb.py --data $RUNTIME_DIR/data`
 (setup_runtime.sh now chains this automatically). Commit data/kb/ with the patch note.
+
+## Session 2026-12-11 (post-compaction #2) — exploration Infernalist + guides curatés
+
+### Vérité terrain (PoB headless = fiable)
+- Import du build 1.0 réel **KingPinUwU LW Spellslinger Infernalist** (pobarchives `9N3wMMnB`, pobb.in `-32XW6y3oRNo`) : mesuré **TotalDPS 4 674 521 / FullDPS 6 015 165**, crit 53.8%, CritMulti 13.9x, IgniteDPS 210k, lvl 97, 131 pts arbre. → Notre pipeline PoB mesure correctement ; l'écart venait de nos builds auto.
+- **Variante budget** (tous les uniques remplacés par des rares craftés via pick_mods) : **3,09M DPS** — le gear unique n'est PAS le facteur limitant, c'est l'arbre + les gemmes.
+- Décomposition de l'écart (mêmes items budget) :
+  - gemmes génériques LW+5 supports, arbre kingpin : 237k (et crit 0 sans base)
+  - gemmes kingpin (triggers CoC/CoA/CoB/CoA, Spellslinger BL), notre arbre 111 pts BFS : 468k
+  - les deux + rares : 3,09M ; + uniques lvl 97 : 4,67M
+
+### Mécaniques 0.5/1.0 découvertes (corrigées dans la KB)
+- **Wands = 0 base crit en 0.5** (`weapon.CritChanceBase` absent). Seul `+#% to Critical Hit Chance` (mod BASE) crée du crit. Wording 0.5 : « Critical Hit Chance » / « Critical Damage Bonus » (PAS « Strike »). `GEAR_PRIORITIES` corrigé en conséquence (pobgen.py).
+- **Immolate = support ATTAQUE uniquement** (requireSkillTypes {Attack, CrossbowAmmoSkill}) — ne link pas les sorts.
+- **Stormfire 0.5** = « ennemis Shocked take 20% of Ignite damage as Lightning » (pas « lightning can ignite »).
+- Ignite = Flammability buildup (hitAvg/enemyThreshold × mult + flat, cap 100, stack 8s). Ignite III = +200% MORE chance to ignite final.
+- Supports 0.5 = 1 row de level, scalent avec la qualité (quality=20). Actives scalent avec le level.
+- Setup LW meta : LW + Rakiata's Flow / Esh's Radiance / Extraction / Deliberation / Magnified Area II ; triggers CoC double Comet, CoA double Comet, CoA Arc, CoB Comet ; Spellslinger + Ball Lightning. Keystones : Chaos Inoculation, Pyromantic Pact, Bringer of Flame, Critical Overload, Altered Flesh, Grinning Immolation.
+
+### Nouveautés code
+- `tools/guides.py` : import de vrais PoB (XML/pobb.in) → `data/guides.json` + `data/guides/<id>.xml` (+ `_budget.xml` auto-généré) ; `run <id>` émet un JSON compatible build_finder (stats full + budget mesurés, arbre, craft plan, code PoB).
+- `tools/serve.py` : nouveau mode **guide** dans l'UI (`mode=guide&guide=<id>`) → rapport identique aux builds auto. Guide dispo : `infernalist_lw_spellslinger`.
+- `tools/build_combos.py` : regénère `data/combos.json` (manifest + `combos_*_NNN.json` parts ≤45 Ko) depuis `data/kb/` + 12 mécaniques researchées corrigées 1.0. `pobgen.load_combos()` lit le manifest.
+- `data/archetypes.json` : `skill:Lightning Warp` = vrai setup 1.0 (supports + extra_groups triggers) avec stats mesurées dans la description.
+- `tools/report.py` : tolérant aux mécaniques `desc`/`effect`.
+- **Bug fix** : l'ancien `data/combos.json` était tronqué à 49 688 octets (corruption read_file) aussi bien en local que sur origin → reconstruit et splitté.
+
+### Serveur
+- `tools/serve.py` sur :8765 (process tools.process). Redémarrage : tuer le PID qui écoute sur 8765 (`ss -ltnp | grep 8765`) puis `tools.process.start` avec env `POB2_DATA=/tmp/pob2-data POB2_DIR=/tmp/pob2 LUAJIT_BIN=/tmp/luajit-install/bin/luajit CLIBS_DIR=/tmp/lua-clibs`.
+- Test end-to-end OK : `/api/options` liste le guide ; POST `mode=guide&guide=infernalist_lw_spellslinger` → `/report` rend le build (1,5 Mo HTML, arbre SVG, combos, variantes budget/endgame, code PoB copiable).
+
+### Cibles DPS user : 200k budget / 2M+ confort
+- Atteint : budget rares 3,09M (mais avec arbre 131 pts + keystones). Le générateur auto (arbre BFS 111 pts sans keystones) reste ~10-26k → prochaine étape : keystones + flat crit + supports spécialisés dans le finder auto.

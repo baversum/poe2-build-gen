@@ -49,6 +49,7 @@ summary { cursor:pointer; color:#7fb4e8; }
     <option value="class">Choisir une CLASSE → les meilleurs builds pour cette classe</option>
     <option value="skill">Choisir une SKILL → quelles classes/ascendances la rendent viable</option>
     <option value="unique">Choisir un UNIQUE → des builds construits autour</option>
+    <option value="guide">GUIDE CURATÉ → un build réel importé et mesuré (PoB)</option>
   </select>
   <div class="row">
     <div id="w-cls"><label>Classe</label><select name="cls" id="cls"></select></div>
@@ -66,6 +67,8 @@ summary { cursor:pointer; color:#7fb4e8; }
     <div id="w-unique" style="display:none"><label>Unique</label>
       <input type="text" id="unique-search" placeholder="rechercher…" oninput="filterList('unique')">
       <select name="unique" id="unique" size="4"></select></div>
+    <div id="w-guide" style="display:none"><label>Guide</label>
+      <select name="guide" id="guide" size="4"></select></div>
   </div>
   <div class="row">
     <div><label>Boss visé</label><select name="boss">
@@ -108,6 +111,7 @@ fetch('/api/options').then(r => r.json()).then(o => {
   for (const c of o.classes) $('cls').add(new Option(c, c));
   for (const sk of o.skills) $('skill').add(new Option(sk, sk));
   for (const u of o.uniques) $('unique').add(new Option(u, u));
+  for (const gd of (o.guides || [])) $('guide').add(new Option(gd.title, gd.id));
   loadAsc();
   const saved = JSON.parse(localStorage.getItem('lastParams') || 'null');
   if (saved) for (const k in saved) { const el = $('f').elements[k]; if (el) el.value = saved[k]; }
@@ -117,6 +121,7 @@ $('mode').onchange = () => {
   const m = $('mode').value;
   $('w-skill').style.display = m === 'skill' ? '' : 'none';
   $('w-unique').style.display = m === 'unique' ? '' : 'none';
+  $('w-guide').style.display = m === 'guide' ? '' : 'none';
 };
 $('mode').onchange();
 $('rerun').onclick = () => {
@@ -163,6 +168,10 @@ def options_json(cls=None):
                      and g["tags"].get("grants_active_skill")})
     uniques = sorted(d["uniques_by_name"].keys())
     out = {"classes": sorted(d["classes"].keys()), "skills": skills, "uniques": uniques}
+    gpath = os.path.join(REPO, "data", "guides.json")
+    if os.path.exists(gpath):
+        out["guides"] = [{"id": gid, "title": gg.get("title", gid)}
+                         for gid, gg in json.load(open(gpath)).get("guides", {}).items()]
     if cls and cls in d["classes"]:
         out["ascendancies"] = [{"internalId": a.get("internalId"), "name": a.get("name")}
                                for a in d["classes"][cls]["ascendancies"] if a.get("internalId")]
@@ -171,6 +180,25 @@ def options_json(cls=None):
 
 def run_finder(params):
     mode = params.get("mode", ["class"])[0]
+    if mode == "guide":
+        gid = params.get("guide", [""])[0]
+        if not gid:
+            return False, "no guide selected"
+        cmd = [sys.executable, os.path.join(HERE, "guides.py"), "run", gid,
+               "--workers", params.get("workers", ["4"])[0]]
+        import time as _t
+        t0 = _t.time()
+        env = dict(os.environ)
+        proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800)
+        with open(LAST_JSON, "w") as f:
+            f.write(proc.stdout)
+        meta = {"mode": "guide", "guide": gid, "date": _t.strftime("%Y-%m-%d %H:%M"),
+                "durée_s": int(_t.time() - t0)}
+        with open(LAST_META, "w") as f:
+            json.dump(meta, f)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "report.py"), LAST_JSON, LAST_HTML,
+                            "--meta", LAST_META], capture_output=True, text=True)
+        return proc.returncode == 0 and os.path.exists(LAST_HTML), (proc.stderr or r.stderr)[-2000:]
     cmd = [sys.executable, os.path.join(HERE, "build_finder.py"),
            "--mode", mode, "--level", params.get("level", ["90"])[0],
            "--top", params.get("top", ["3"])[0],

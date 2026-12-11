@@ -270,7 +270,7 @@ def combos_html(p):
     elem = (arch.get("element") or "").lower()
     rows = []
     for m in combos.get("mechanics", []):
-        blob = (m.get("name", "") + " " + m.get("effect", "")).lower()
+        blob = (m.get("name", "") + " " + (m.get("effect") or m.get("desc") or "")).lower()
         score = 0
         if mech and any(w in blob for w in mech.split() if len(w) > 3):
             score += 2
@@ -284,7 +284,7 @@ def combos_html(p):
         rows = combos.get("mechanics", [])[:6]
     out = ['<h3>Combos & mécaniques (base de connaissances)</h3><table><tr><th>Combo</th><th>Effet</th><th>Palier</th><th>Budget</th></tr>']
     for m in rows[:8]:
-        out.append(f'<tr><td><b>{esc(m["name"])}</b></td><td>{esc(m["effect"])}</td>'
+        out.append(f'<tr><td><b>{esc(m["name"])}</b></td><td>{esc(m.get("effect") or m.get("desc") or "")}</td>'
                    f'<td>{esc(m.get("level_band", ""))}</td><td>{esc(m.get("budget", ""))}</td></tr>')
     out.append("</table>")
     return "".join(out)
